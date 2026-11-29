@@ -350,341 +350,283 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         phet_url = "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_all.html"
         explorer_3d_url = "https://www.geogebra.org/3d"
 
-        # Interactive 3D Model: Dynamic 3D Incline & Force Vectors (Client-side HTML5 3D Projection)
-        model_3d_html = """
-        <div style="background: #0B1120; border-radius: 14px; padding: 12px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
+        # Interactive Concept Game: Newton's Force & Acceleration Docking Challenge (F = ma)
+        concept_game_html = """
+        <div style="background: #0B1120; border-radius: 14px; padding: 14px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E293B; padding-bottom: 8px; margin-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-weight: 800; font-size: 13px; color: #38BDF8;">🌐 3D Spatial Force & Incline Dynamics Explorer</span>
-                    <span style="background: #1E293B; border: 1px solid #334155; color: #34D399; font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 700;">Interactive 3D Perspective</span>
+                    <span style="font-weight: 900; font-size: 13.5px; color: #38BDF8;">🕹️ Newton's Force Docking Challenge: F = m · a</span>
+                    <span style="background: #1E293B; border: 1px solid #334155; color: #FCD34D; font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;">Physics Mini-Game</span>
                 </div>
-                <div style="font-size: 10.5px; color: #94A3B8;">
-                    🖱️ Click & drag to rotate in 3D • Scroll to zoom
-                </div>
-            </div>
-
-            <!-- Controls -->
-            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; background: #131E32; padding: 6px 12px; border-radius: 10px; border: 1px solid #1E293B;">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <label style="font-size: 11px; color: #94A3B8; font-weight: 700;">Incline Angle (θ):</label>
-                    <input type="range" id="sl-angle" min="0" max="45" value="25" oninput="update3DScene()" style="width: 80px; accent-color: #38BDF8;">
-                    <span id="lbl-angle" style="font-size: 11px; color: #38BDF8; font-weight: 800; min-width: 28px;">25°</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <label style="font-size: 11px; color: #94A3B8; font-weight: 700;">Applied Force (F):</label>
-                    <input type="range" id="sl-force" min="10" max="100" value="50" oninput="update3DScene()" style="width: 80px; accent-color: #F59E0B;">
-                    <span id="lbl-force" style="font-size: 11px; color: #F59E0B; font-weight: 800; min-width: 32px;">50 N</span>
-                </div>
-                <div style="display: flex; gap: 6px; margin-left: auto;">
-                    <button onclick="toggle3DSpin()" id="btn-spin" style="background: #2563EB; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">⏸ Pause Spin</button>
-                    <button onclick="zoom3D(1.15)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 +</button>
-                    <button onclick="zoom3D(0.85)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 -</button>
-                    <button onclick="reset3DCamera()" style="background: #334155; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">↺ Reset</button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-size: 11px; color: #94A3B8;">SCORE: <strong id="ng-score" style="color: #34D399; font-size: 13px;">0</strong></span>
+                    <span style="font-size: 11px; color: #94A3B8;">STREAK: <strong id="ng-streak" style="color: #F59E0B; font-size: 13px;">0x</strong></span>
                 </div>
             </div>
 
-            <!-- Canvas Container -->
-            <div style="position: relative; width: 100%; height: 215px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1px solid #1E293B; overflow: hidden; cursor: grab;" id="canvas-container">
-                <canvas id="c3d" width="580" height="215" style="display: block; width: 100%; height: 100%;"></canvas>
-                <div style="position: absolute; bottom: 6px; left: 10px; font-size: 10px; color: #64748B; pointer-events: none;">
-                    Red: Normal (N) • Amber: Force (F) • Crimson: Gravity (mg) • Purple: Friction
+            <!-- Game Goal Ribbon -->
+            <div style="background: #131E32; border: 1px solid #1E293B; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; font-size: 11.5px; color: #CBD5E1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <div>
+                    🎯 <strong>Mission:</strong> Apply Net Force <strong>F</strong> on mass <strong>m</strong> to dock safely in the Green Velocity Zone (25 – 50 m/s) at 320m!
                 </div>
-                <div id="rot-badge" style="position: absolute; top: 6px; right: 10px; font-size: 10px; color: #94A3B8; background: rgba(15,23,42,0.85); padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;">
-                    Rot: 22° / -35°
+                <div id="ng-status" style="font-weight: 800; color: #38BDF8;">Ready to Launch</div>
+            </div>
+
+            <!-- Game Canvas -->
+            <div style="position: relative; width: 100%; height: 185px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1.5px solid #334155; overflow: hidden;" id="ng-canvas-box">
+                <canvas id="ng-canvas" width="560" height="185" style="display: block; width: 100%; height: 100%;"></canvas>
+            </div>
+
+            <!-- Interactive Game Controls -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; background: #131E32; padding: 10px 14px; border-radius: 10px; border: 1px solid #1E293B; align-items: center;">
+                <div>
+                    <label style="font-size: 10.5px; color: #94A3B8; font-weight: 700; display: block;">1. Rover Mass (m):</label>
+                    <select id="ng-mass" onchange="updateNgCalc()" style="background: #1E293B; color: #38BDF8; border: 1px solid #334155; padding: 4px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; width: 100%; outline: none;">
+                        <option value="5">5 kg (Light Rover)</option>
+                        <option value="10" selected>10 kg (Standard Pod)</option>
+                        <option value="20">20 kg (Heavy Freighter)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <label style="font-size: 10.5px; color: #94A3B8; font-weight: 700;">2. Thrust Force (F):</label>
+                        <span id="ng-lbl-force" style="font-size: 11px; color: #F59E0B; font-weight: 800;">40 N</span>
+                    </div>
+                    <input type="range" id="ng-force" min="10" max="120" value="40" step="5" oninput="updateNgCalc()" style="width: 100%; accent-color: #F59E0B;">
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <label style="font-size: 10.5px; color: #94A3B8; font-weight: 700;">3. Burn Time (t):</label>
+                        <span id="ng-lbl-time" style="font-size: 11px; color: #34D399; font-weight: 800;">1.8 s</span>
+                    </div>
+                    <input type="range" id="ng-time" min="0.5" max="3.5" value="1.8" step="0.1" oninput="updateNgCalc()" style="width: 100%; accent-color: #34D399;">
+                </div>
+
+                <div style="display: flex; gap: 6px;">
+                    <button onclick="launchNgRover()" id="btn-ng-launch" style="flex: 2; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color: white; border: none; padding: 8px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,0.4);">
+                        🚀 LAUNCH
+                    </button>
+                    <button onclick="resetNgGame()" style="flex: 1; background: #334155; color: white; border: none; padding: 8px 8px; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer;">
+                        ↺ Reset
+                    </button>
                 </div>
             </div>
 
-            <!-- Readouts -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px;">
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #38BDF8;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">NORMAL FORCE (N = mg·cosθ)</div>
-                    <div id="m-norm" style="font-size: 12.5px; font-weight: 800; color: #38BDF8;">44.4 N</div>
+            <!-- Real-time Live Physics Telemetry -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; font-size: 10px;">
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #38BDF8;">
+                    <div style="color: #94A3B8;">ACCEL: a = F/m</div>
+                    <div id="ng-tele-a" style="font-size: 11.5px; font-weight: 800; color: #38BDF8;">4.0 m/s²</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #F59E0B;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">PARALLEL WEIGHT (mg·sinθ)</div>
-                    <div id="m-par" style="font-size: 12.5px; font-weight: 800; color: #F59E0B;">20.7 N</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #F59E0B;">
+                    <div style="color: #94A3B8;">FINAL VEL: v = a·t</div>
+                    <div id="ng-tele-v" style="font-size: 11.5px; font-weight: 800; color: #F59E0B;">7.2 m/s</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #34D399;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">NET ACCEL (a = F_net / m)</div>
-                    <div id="m-acc" style="font-size: 12.5px; font-weight: 800; color: #34D399;">5.86 m/s²</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #34D399;">
+                    <div style="color: #94A3B8;">DISTANCE: s</div>
+                    <div id="ng-tele-s" style="font-size: 11.5px; font-weight: 800; color: #34D399;">6.5 m</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #A855F7;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">3D PERSPECTIVE</div>
-                    <div style="font-size: 12.5px; font-weight: 800; color: #C084FC;">Isomorphic Space ✓</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #C084FC;">
+                    <div style="color: #94A3B8;">SAFE DOCK ZONE</div>
+                    <div style="font-size: 11.5px; font-weight: 800; color: #C084FC;">25 – 50 m/s</div>
                 </div>
             </div>
         </div>
 
         <script>
         (function() {
-            var canvas = document.getElementById('c3d');
+            var canvas = document.getElementById('ng-canvas');
             var ctx = canvas.getContext('2d');
-            var rotX = 0.35, rotY = -0.55;
-            var zoom = 1.0;
-            var isSpinning = true;
-            var isDragging = false;
-            var lastMouseX = 0, lastMouseY = 0;
-            var container = document.getElementById('canvas-container');
+            var score = 0, streak = 0;
+            var isRunning = false;
+            var rover = { x: 30, v: 0, a: 0, m: 10, F: 40, burnTime: 1.8, elapsed: 0 };
+            var particles = [];
 
-            container.addEventListener('mousedown', function(e) {
-                isDragging = true;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                container.style.cursor = 'grabbing';
-            });
-            window.addEventListener('mouseup', function() {
-                isDragging = false;
-                container.style.cursor = 'grab';
-            });
-            window.addEventListener('mousemove', function(e) {
-                if (!isDragging) return;
-                var dx = e.clientX - lastMouseX;
-                var dy = e.clientY - lastMouseY;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            });
-
-            container.addEventListener('touchstart', function(e) {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    lastMouseX = e.touches[0].clientX;
-                    lastMouseY = e.touches[0].clientY;
-                }
-            }, { passive: true });
-            window.addEventListener('touchmove', function(e) {
-                if (!isDragging || e.touches.length !== 1) return;
-                var dx = e.touches[0].clientX - lastMouseX;
-                var dy = e.touches[0].clientY - lastMouseY;
-                lastMouseX = e.touches[0].clientX;
-                lastMouseY = e.touches[0].clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            }, { passive: true });
-            window.addEventListener('touchend', function() { isDragging = false; });
-
-            container.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                if (e.deltaY < 0) zoom = Math.min(zoom * 1.08, 2.0);
-                else zoom = Math.max(zoom * 0.92, 0.5);
-            }, { passive: false });
-
-            window.toggle3DSpin = function() {
-                isSpinning = !isSpinning;
-                var btn = document.getElementById('btn-spin');
-                btn.innerText = isSpinning ? '⏸ Pause Spin' : '▶ Auto-Spin';
-                btn.style.background = isSpinning ? '#2563EB' : '#059669';
-            };
-            window.zoom3D = function(factor) {
-                zoom = Math.max(0.5, Math.min(2.0, zoom * factor));
-            };
-            window.reset3DCamera = function() {
-                rotX = 0.35; rotY = -0.55; zoom = 1.0;
-                updateRotBadge();
-            };
-
-            function updateRotBadge() {
-                var degX = Math.round(rotX * 180 / Math.PI);
-                var degY = Math.round(rotY * 180 / Math.PI);
-                var badge = document.getElementById('rot-badge');
-                if (badge) badge.innerText = 'Rot: ' + degX + '° / ' + degY + '°';
+            function playTone(freq, duration) {
+                try {
+                    var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    var osc = audioCtx.createOscillator();
+                    var gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.value = 0.1;
+                    osc.start();
+                    setTimeout(function() { osc.stop(); }, duration);
+                } catch(e) {}
             }
 
-            function project(p) {
-                var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-                var x1 = p.x * cosY + p.z * sinY;
-                var z1 = -p.x * sinY + p.z * cosY;
+            window.updateNgCalc = function() {
+                var m = parseFloat(document.getElementById('ng-mass').value);
+                var F = parseFloat(document.getElementById('ng-force').value);
+                var t = parseFloat(document.getElementById('ng-time').value);
+                document.getElementById('ng-lbl-force').innerText = F + ' N';
+                document.getElementById('ng-lbl-time').innerText = t.toFixed(1) + ' s';
 
-                var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-                var y2 = p.y * cosX - z1 * sinX;
-                var z2 = p.y * sinX + z1 * cosX;
-
-                var d = 380;
-                var scale = (d / (d + z2)) * zoom;
-                return {
-                    x: canvas.width / 2 + x1 * scale,
-                    y: canvas.height / 2 - y2 * scale,
-                    z: z2,
-                    scale: scale
-                };
-            }
-
-            function drawLine3D(p1, p2, color, width, dash) {
-                var proj1 = project(p1);
-                var proj2 = project(p2);
-                ctx.strokeStyle = color;
-                ctx.lineWidth = width || 2;
-                ctx.setLineDash(dash || []);
-                ctx.beginPath();
-                ctx.moveTo(proj1.x, proj1.y);
-                ctx.lineTo(proj2.x, proj2.y);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-
-            function drawArrow3D(from, to, color, label) {
-                var proj1 = project(from);
-                var proj2 = project(to);
-                ctx.strokeStyle = color;
-                ctx.fillStyle = color;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(proj1.x, proj1.y);
-                ctx.lineTo(proj2.x, proj2.y);
-                ctx.stroke();
-
-                var angle = Math.atan2(proj2.y - proj1.y, proj2.x - proj1.x);
-                var arrowSize = 8;
-                ctx.beginPath();
-                ctx.moveTo(proj2.x, proj2.y);
-                ctx.lineTo(proj2.x - arrowSize * Math.cos(angle - Math.PI / 6), proj2.y - arrowSize * Math.sin(angle - Math.PI / 6));
-                ctx.lineTo(proj2.x - arrowSize * Math.cos(angle + Math.PI / 6), proj2.y - arrowSize * Math.sin(angle + Math.PI / 6));
-                ctx.fill();
-
-                if (label) {
-                    ctx.font = 'bold 10px sans-serif';
-                    ctx.fillText(label, proj2.x + 6, proj2.y - 4);
-                }
-            }
-
-            window.update3DScene = function() {
-                var deg = parseFloat(document.getElementById('sl-angle').value);
-                var F = parseFloat(document.getElementById('sl-force').value);
-                document.getElementById('lbl-angle').innerText = deg + '°';
-                document.getElementById('lbl-force').innerText = F + ' N';
-
-                var theta = deg * Math.PI / 180;
-                var m = 5.0; // kg
-                var g = 9.8;
-                var N = m * g * Math.cos(theta);
-                var parW = m * g * Math.sin(theta);
-                var friction = 0.15 * N;
-                var netF = F - parW - friction;
-                var a = Math.max(0, netF / m);
-
-                document.getElementById('m-norm').innerText = N.toFixed(1) + ' N';
-                document.getElementById('m-par').innerText = parW.toFixed(1) + ' N';
-                document.getElementById('m-acc').innerText = a.toFixed(2) + ' m/s²';
+                var a = F / m;
+                var v = a * t;
+                var s = 0.5 * a * t * t;
+                document.getElementById('ng-tele-a').innerText = a.toFixed(1) + ' m/s²';
+                document.getElementById('ng-tele-v').innerText = v.toFixed(1) + ' m/s';
+                document.getElementById('ng-tele-s').innerText = s.toFixed(1) + ' m';
             };
 
-            function render() {
+            window.launchNgRover = function() {
+                if (isRunning) return;
+                var m = parseFloat(document.getElementById('ng-mass').value);
+                var F = parseFloat(document.getElementById('ng-force').value);
+                var t = parseFloat(document.getElementById('ng-time').value);
+                rover.m = m; rover.F = F; rover.burnTime = t;
+                rover.a = F / m;
+                rover.x = 30; rover.v = 0; rover.elapsed = 0;
+                isRunning = true;
+                document.getElementById('ng-status').innerText = 'Thruster Firing...';
+                document.getElementById('ng-status').style.color = '#F59E0B';
+                playTone(280, 200);
+            };
+
+            window.resetNgGame = function() {
+                isRunning = false;
+                rover.x = 30; rover.v = 0; rover.a = 0; rover.elapsed = 0;
+                particles = [];
+                document.getElementById('ng-status').innerText = 'Ready to Launch';
+                document.getElementById('ng-status').style.color = '#38BDF8';
+            };
+
+            function draw() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                if (isSpinning && !isDragging) {
-                    rotY += 0.006;
-                    updateRotBadge();
+                // Stars background
+                ctx.fillStyle = '#64748B';
+                for (var st = 0; st < 30; st++) {
+                    var sx = (st * 137) % canvas.width;
+                    var sy = (st * 89) % canvas.height;
+                    ctx.fillRect(sx, sy, 1.2, 1.2);
                 }
 
-                var deg = parseFloat(document.getElementById('sl-angle').value);
-                var F = parseFloat(document.getElementById('sl-force').value);
-                var theta = deg * Math.PI / 180;
-
-                // Ground plane grid
-                for (var gx = -100; gx <= 100; gx += 40) {
-                    drawLine3D({x: gx, y: -40, z: -80}, {x: gx, y: -40, z: 80}, '#1E293B', 1);
-                }
-                for (var gz = -80; gz <= 80; gz += 40) {
-                    drawLine3D({x: -100, y: -40, z: gz}, {x: 100, y: -40, z: gz}, '#1E293B', 1);
-                }
-
-                // 3D Incline Wedge
-                var rampLen = 140;
-                var rampH = rampLen * Math.sin(theta);
-                var rampBase = rampLen * Math.cos(theta);
-
-                var p0_left = {x: -rampBase/2, y: -40, z: -40};
-                var p1_left = {x: rampBase/2, y: -40, z: -40};
-                var p2_left = {x: rampBase/2, y: -40 + rampH, z: -40};
-
-                var p0_right = {x: -rampBase/2, y: -40, z: 40};
-                var p1_right = {x: rampBase/2, y: -40, z: 40};
-                var p2_right = {x: rampBase/2, y: -40 + rampH, z: 40};
-
-                // Draw Ramp Surface (Shaded 3D Polygon)
-                var s1 = project(p0_left);
-                var s2 = project(p2_left);
-                var s3 = project(p2_right);
-                var s4 = project(p0_right);
-
-                ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+                // Track rail
+                var trackY = 125;
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 4;
                 ctx.beginPath();
-                ctx.moveTo(s1.x, s1.y);
-                ctx.lineTo(s2.x, s2.y);
-                ctx.lineTo(s3.x, s3.y);
-                ctx.lineTo(s4.x, s4.y);
-                ctx.closePath();
-                ctx.fill();
+                ctx.moveTo(10, trackY);
+                ctx.lineTo(canvas.width - 10, trackY);
+                ctx.stroke();
 
-                // Wedge Edges
-                drawLine3D(p0_left, p1_left, '#334155', 1.5);
-                drawLine3D(p1_left, p2_left, '#334155', 1.5);
-                drawLine3D(p2_left, p0_left, '#38BDF8', 2);
+                // Safe Dock Zone (x: 440 to 520)
+                var dockX = 440;
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+                ctx.strokeStyle = '#10B981';
+                ctx.lineWidth = 2;
+                ctx.fillRect(dockX, trackY - 50, 80, 50);
+                ctx.strokeRect(dockX, trackY - 50, 80, 50);
+                ctx.fillStyle = '#34D399';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SAFE DOCK', dockX + 40, trackY - 32);
+                ctx.font = '9px sans-serif';
+                ctx.fillText('25-50 m/s', dockX + 40, trackY - 18);
 
-                drawLine3D(p0_right, p1_right, '#334155', 1.5);
-                drawLine3D(p1_right, p2_right, '#334155', 1.5);
-                drawLine3D(p2_right, p0_right, '#38BDF8', 2);
+                // Start Marker (x: 30)
+                ctx.fillStyle = '#94A3B8';
+                ctx.fillText('START (0m)', 35, trackY + 16);
 
-                drawLine3D(p0_left, p0_right, '#38BDF8', 2);
-                drawLine3D(p2_left, p2_right, '#38BDF8', 2);
-                drawLine3D(p1_left, p1_right, '#334155', 1.5);
+                // Particles
+                for (var p = particles.length - 1; p >= 0; p--) {
+                    var pt = particles[p];
+                    pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.05;
+                    if (pt.life <= 0) particles.splice(p, 1);
+                    else {
+                        ctx.fillStyle = 'rgba(245, 158, 11, ' + pt.life + ')';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
 
-                // Cart Center on the incline
-                var cartX = 0;
-                var cartY = -40 + (rampH / 2) + 12;
-                var cartZ = 0;
-                var cartPos = {x: cartX, y: cartY, z: cartZ};
+                // Physics motion update
+                if (isRunning) {
+                    rover.elapsed += 0.025;
+                    if (rover.elapsed <= rover.burnTime) {
+                        rover.v += rover.a * 0.025;
+                        for (var f = 0; f < 3; f++) {
+                            particles.push({
+                                x: rover.x - 8,
+                                y: trackY - 14 + (Math.random() - 0.5) * 8,
+                                vx: -(2 + Math.random() * 4),
+                                vy: (Math.random() - 0.5) * 2,
+                                size: 2 + Math.random() * 3,
+                                life: 1.0
+                            });
+                        }
+                    }
+                    rover.x += rover.v * 0.75;
 
-                // Draw 3D Cart Box
-                var projCart = project(cartPos);
-                var boxSize = 24 * projCart.scale;
+                    if (rover.x >= dockX) {
+                        isRunning = false;
+                        var finalV = rover.v;
+                        if (finalV >= 25 && finalV <= 50) {
+                            score += 100;
+                            streak += 1;
+                            document.getElementById('ng-score').innerText = score;
+                            document.getElementById('ng-streak').innerText = streak + 'x';
+                            document.getElementById('ng-status').innerText = '🎉 DOCKED SAFELY! (+100 PTS)';
+                            document.getElementById('ng-status').style.color = '#34D399';
+                            playTone(587, 250);
+                        } else if (finalV < 25) {
+                            streak = 0;
+                            document.getElementById('ng-streak').innerText = '0x';
+                            document.getElementById('ng-status').innerText = '⚠️ UNDER-SPEED! Lost momentum (' + finalV.toFixed(1) + ' m/s). Increase F!';
+                            document.getElementById('ng-status').style.color = '#F59E0B';
+                            playTone(180, 300);
+                        } else {
+                            streak = 0;
+                            document.getElementById('ng-streak').innerText = '0x';
+                            document.getElementById('ng-status').innerText = '💥 CRASH! Velocity too high (' + finalV.toFixed(1) + ' m/s). Excessive F!';
+                            document.getElementById('ng-status').style.color = '#EF4444';
+                            playTone(120, 400);
+                        }
+                    } else if (rover.x > canvas.width) {
+                        isRunning = false;
+                        document.getElementById('ng-status').innerText = 'Overshot track!';
+                        document.getElementById('ng-status').style.color = '#EF4444';
+                    }
+                }
+
+                // Draw Rover Pod
+                var rx = rover.x;
+                var ry = trackY - 26;
                 ctx.fillStyle = '#2563EB';
                 ctx.strokeStyle = '#60A5FA';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(projCart.x - boxSize/2, projCart.y - boxSize/2, boxSize, boxSize, 4);
+                ctx.roundRect(rx - 15, ry, 30, 22, 6);
                 ctx.fill();
                 ctx.stroke();
+
+                ctx.fillStyle = '#1E293B';
+                ctx.beginPath();
+                ctx.arc(rx - 8, trackY - 3, 5, 0, Math.PI * 2);
+                ctx.arc(rx + 8, trackY - 3, 5, 0, Math.PI * 2);
+                ctx.fill();
 
                 ctx.fillStyle = '#FFFFFF';
                 ctx.font = 'bold 9px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('5 kg', projCart.x, projCart.y + 3);
+                ctx.fillText(rover.m + 'kg', rx, ry + 12);
+                ctx.fillText('v: ' + rover.v.toFixed(1) + ' m/s', rx, ry - 6);
 
-                // 3D Vectors Originating from Cart
-                // 1. Normal Force Vector (perpendicular to ramp: angle theta + 90 deg)
-                var normLen = 42;
-                var nDx = -normLen * Math.sin(theta);
-                var nDy = normLen * Math.cos(theta);
-                drawArrow3D(cartPos, {x: cartX + nDx, y: cartY + nDy, z: cartZ}, '#38BDF8', 'N (Normal)');
-
-                // 2. Gravitational Weight Vector (straight downward)
-                drawArrow3D(cartPos, {x: cartX, y: cartY - 50, z: cartZ}, '#EF4444', 'W = mg');
-
-                // 3. Applied Force Vector (up along the ramp)
-                var fLen = Math.min(F * 0.9, 65);
-                var fDx = fLen * Math.cos(theta);
-                var fDy = fLen * Math.sin(theta);
-                drawArrow3D(cartPos, {x: cartX + fDx, y: cartY + fDy, z: cartZ}, '#F59E0B', 'F = ' + F + 'N');
-
-                // 4. Friction Vector (opposing motion along ramp)
-                var frLen = 22;
-                var frDx = -frLen * Math.cos(theta);
-                var frDy = -frLen * Math.sin(theta);
-                drawArrow3D(cartPos, {x: cartX + frDx, y: cartY + frDy, z: cartZ}, '#C084FC', 'f_k');
-
-                requestAnimationFrame(render);
+                requestAnimationFrame(draw);
             }
 
-            window.update3DScene();
-            render();
+            updateNgCalc();
+            draw();
         })();
         </script>
-        """.replace("__TOPIC__", (active_topic or "")[:25])
+        """
+        model_3d_html = concept_game_html
 
         diagram_svg = """
         <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; border-radius: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1;">
@@ -886,328 +828,256 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         phet_url = "https://phet.colorado.edu/sims/html/states-of-matter-basics/latest/states-of-matter-basics_all.html"
         explorer_3d_url = "https://molview.org/?cid=962"  # Water 3D molecule H2O
 
-        # Interactive 3D Model: Ball-and-Stick Molecular Model (H2O / CO2 / CH4 with Real 3D Ball & Bond Lighting)
-        model_3d_html = """
-        <div style="background: #0B1120; border-radius: 14px; padding: 12px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
+        # Interactive Concept Game: Molecular Latent Heat Escape Arcade
+        concept_game_html = """
+        <div style="background: #0B1120; border-radius: 14px; padding: 14px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E293B; padding-bottom: 8px; margin-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-weight: 800; font-size: 13px; color: #38BDF8;">🌐 3D Molecular Geometry & Evaporation Chamber</span>
-                    <span style="background: #1E293B; border: 1px solid #334155; color: #67E8F9; font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 700;">Ball-and-Stick 3D</span>
+                    <span style="font-weight: 900; font-size: 13.5px; color: #38BDF8;">🕹️ Latent Heat Escape Arcade: Molecular Evaporation</span>
+                    <span style="background: #1E293B; border: 1px solid #334155; color: #67E8F9; font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;">Chemistry Mini-Game</span>
                 </div>
-                <div style="font-size: 10.5px; color: #94A3B8;">
-                    🖱️ Click & drag to rotate in 3D • Scroll to zoom
-                </div>
-            </div>
-
-            <!-- Controls -->
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; background: #131E32; padding: 6px 12px; border-radius: 10px; border: 1px solid #1E293B;">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <label style="font-size: 11px; color: #94A3B8; font-weight: 700;">Molecule:</label>
-                    <select id="sel-mol" onchange="changeMolecule()" style="background: #1E293B; color: #38BDF8; border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; outline: none;">
-                        <option value="H2O" selected>Water (H₂O) — Bent 104.5°</option>
-                        <option value="CO2">Carbon Dioxide (CO₂) — Linear 180°</option>
-                        <option value="CH4">Methane (CH₄) — Tetrahedral 109.5°</option>
-                    </select>
-                </div>
-                <div style="display: flex; gap: 6px; margin-left: auto;">
-                    <button onclick="toggleMolSpin()" id="btn-spin-mol" style="background: #2563EB; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">⏸ Pause Spin</button>
-                    <button onclick="zoomMol(1.15)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 +</button>
-                    <button onclick="zoomMol(0.85)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 -</button>
-                    <button onclick="resetMolCamera()" style="background: #334155; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">↺ Reset</button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-size: 11px; color: #94A3B8;">SCORE: <strong id="eg-score" style="color: #34D399; font-size: 13px;">0</strong></span>
+                    <span style="font-size: 11px; color: #94A3B8;">TIME: <strong id="eg-timer" style="color: #F59E0B; font-size: 13px;">30s</strong></span>
                 </div>
             </div>
 
-            <!-- Canvas Container -->
-            <div style="position: relative; width: 100%; height: 215px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1px solid #1E293B; overflow: hidden; cursor: grab;" id="mol-container">
-                <canvas id="c3d-mol" width="580" height="215" style="display: block; width: 100%; height: 100%;"></canvas>
-                <div style="position: absolute; bottom: 6px; left: 10px; font-size: 10px; color: #64748B; pointer-events: none;">
-                    Red: Oxygen (O) • White: Hydrogen (H) • Grey: Carbon (C) • Escaping dots: Vapor particles
+            <!-- Game Goal Ribbon -->
+            <div style="background: #131E32; border: 1px solid #1E293B; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; font-size: 11.5px; color: #CBD5E1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <div>
+                    🎯 <strong>Mission:</strong> Click/Evaporate high-kinetic molecules (Gold dots) to draw Latent Heat (Q = m·Lv) and cool water below 30°C!
                 </div>
-                <div id="rot-badge-mol" style="position: absolute; top: 6px; right: 10px; font-size: 10px; color: #94A3B8; background: rgba(15,23,42,0.85); padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;">
-                    Rot: 15° / -20°
+                <div id="eg-status" style="font-weight: 800; color: #38BDF8;">Click gold molecules or increase Heat/Wind!</div>
+            </div>
+
+            <!-- Game Canvas -->
+            <div style="position: relative; width: 100%; height: 185px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1.5px solid #334155; overflow: hidden; cursor: crosshair;" id="eg-canvas-box">
+                <canvas id="eg-canvas" width="560" height="185" style="display: block; width: 100%; height: 100%;"></canvas>
+            </div>
+
+            <!-- Interactive Game Controls -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; background: #131E32; padding: 10px 14px; border-radius: 10px; border: 1px solid #1E293B; align-items: center;">
+                <div>
+                    <label style="font-size: 10.5px; color: #94A3B8; font-weight: 700;">1. Thermal Energy (Heat):</label>
+                    <input type="range" id="eg-heat" min="20" max="60" value="37" oninput="updateEgParams()" style="width: 100%; accent-color: #EF4444;">
+                    <div style="font-size: 10px; color: #F87171;" id="eg-lbl-heat">Thermal KE: 37°C</div>
+                </div>
+
+                <div>
+                    <label style="font-size: 10.5px; color: #94A3B8; font-weight: 700;">2. Surface Wind Velocity:</label>
+                    <input type="range" id="eg-wind" min="1" max="5" value="2" oninput="updateEgParams()" style="width: 100%; accent-color: #38BDF8;">
+                    <div style="font-size: 10px; color: #38BDF8;" id="eg-lbl-wind">Vapor Clearing: Moderate</div>
+                </div>
+
+                <div style="display: flex; gap: 6px;">
+                    <button onclick="burstEvapMolecules()" style="flex: 1; background: #059669; color: white; border: none; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer;">
+                        💨 Sweep Vapor
+                    </button>
+                    <button onclick="resetEgGame()" style="flex: 1; background: #334155; color: white; border: none; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer;">
+                        ↺ Reset
+                    </button>
                 </div>
             </div>
 
-            <!-- Readouts -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px;">
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #38BDF8;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">BOND ANGLE</div>
-                    <div id="m-angle" style="font-size: 12.5px; font-weight: 800; color: #38BDF8;">104.5° (Bent V-Shape)</div>
+            <!-- Live Telemetry -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; font-size: 10px;">
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #EF4444;">
+                    <div style="color: #94A3B8;">CONTAINER TEMP</div>
+                    <div id="eg-tele-temp" style="font-size: 12px; font-weight: 800; color: #EF4444;">37.0 °C</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #34D399;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">POLARITY & DIPOLE</div>
-                    <div id="m-pol" style="font-size: 12.5px; font-weight: 800; color: #34D399;">Polar (μ = 1.85 D)</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #38BDF8;">
+                    <div style="color: #94A3B8;">LATENT HEAT DRAWN</div>
+                    <div id="eg-tele-heat" style="font-size: 12px; font-weight: 800; color: #38BDF8;">0.0 kJ</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #F59E0B;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">LATENT HEAT (L_v)</div>
-                    <div style="font-size: 12.5px; font-weight: 800; color: #F59E0B;">2,260 J/g (High)</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #34D399;">
+                    <div style="color: #94A3B8;">ESCAPED MOLECULES</div>
+                    <div id="eg-tele-esc" style="font-size: 12px; font-weight: 800; color: #34D399;">0 / 15 Target</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #C084FC;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">INTERMOLECULAR FORCE</div>
-                    <div style="font-size: 12.5px; font-weight: 800; color: #C084FC;">Hydrogen Bonds (H···O)</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #C084FC;">
+                    <div style="color: #94A3B8;">COOLING TARGET</div>
+                    <div style="font-size: 12px; font-weight: 800; color: #C084FC;">Below 30.0 °C</div>
                 </div>
             </div>
         </div>
 
         <script>
         (function() {
-            var canvas = document.getElementById('c3d-mol');
+            var canvas = document.getElementById('eg-canvas');
             var ctx = canvas.getContext('2d');
-            var rotX = 0.25, rotY = -0.35;
-            var zoom = 1.0;
-            var isSpinning = true;
-            var isDragging = false;
-            var lastMouseX = 0, lastMouseY = 0;
-            var container = document.getElementById('mol-container');
+            var score = 0, timeLeft = 30;
+            var currentTemp = 37.0;
+            var heatDrawn = 0.0;
+            var escapedCount = 0;
+            var gameActive = true;
+            var molecules = [];
+            var surfaceY = 65;
 
-            container.addEventListener('mousedown', function(e) {
-                isDragging = true;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                container.style.cursor = 'grabbing';
-            });
-            window.addEventListener('mouseup', function() {
-                isDragging = false;
-                container.style.cursor = 'grab';
-            });
-            window.addEventListener('mousemove', function(e) {
-                if (!isDragging) return;
-                var dx = e.clientX - lastMouseX;
-                var dy = e.clientY - lastMouseY;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            });
-
-            container.addEventListener('touchstart', function(e) {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    lastMouseX = e.touches[0].clientX;
-                    lastMouseY = e.touches[0].clientY;
-                }
-            }, { passive: true });
-            window.addEventListener('touchmove', function(e) {
-                if (!isDragging || e.touches.length !== 1) return;
-                var dx = e.touches[0].clientX - lastMouseX;
-                var dy = e.touches[0].clientY - lastMouseY;
-                lastMouseX = e.touches[0].clientX;
-                lastMouseY = e.touches[0].clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            }, { passive: true });
-            window.addEventListener('touchend', function() { isDragging = false; });
-
-            container.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                if (e.deltaY < 0) zoom = Math.min(zoom * 1.08, 2.2);
-                else zoom = Math.max(zoom * 0.92, 0.5);
-            }, { passive: false });
-
-            window.toggleMolSpin = function() {
-                isSpinning = !isSpinning;
-                var btn = document.getElementById('btn-spin-mol');
-                btn.innerText = isSpinning ? '⏸ Pause Spin' : '▶ Auto-Spin';
-                btn.style.background = isSpinning ? '#2563EB' : '#059669';
-            };
-            window.zoomMol = function(factor) {
-                zoom = Math.max(0.5, Math.min(2.2, zoom * factor));
-            };
-            window.resetMolCamera = function() {
-                rotX = 0.25; rotY = -0.35; zoom = 1.0;
-                updateRotBadge();
-            };
-
-            function updateRotBadge() {
-                var degX = Math.round(rotX * 180 / Math.PI);
-                var degY = Math.round(rotY * 180 / Math.PI);
-                var badge = document.getElementById('rot-badge-mol');
-                if (badge) badge.innerText = 'Rot: ' + degX + '° / ' + degY + '°';
-            }
-
-            function project(p) {
-                var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-                var x1 = p.x * cosY + p.z * sinY;
-                var z1 = -p.x * sinY + p.z * cosY;
-
-                var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-                var y2 = p.y * cosX - z1 * sinX;
-                var z2 = p.y * sinX + z1 * cosX;
-
-                var d = 380;
-                var scale = (d / (d + z2)) * zoom;
-                return {
-                    x: canvas.width / 2 + x1 * scale,
-                    y: canvas.height / 2 - y2 * scale,
-                    z: z2,
-                    scale: scale
-                };
-            }
-
-            // Escaping 3D Vapor Particles
-            var vaporParticles = [];
-            for (var i = 0; i < 24; i++) {
-                vaporParticles.push({
-                    x: (Math.random() - 0.5) * 160,
-                    y: -50 - Math.random() * 80,
-                    z: (Math.random() - 0.5) * 160,
-                    vy: -(0.5 + Math.random() * 1.2),
-                    phase: Math.random() * Math.PI * 2
+            for (var i = 0; i < 28; i++) {
+                molecules.push({
+                    x: 60 + Math.random() * (canvas.width - 120),
+                    y: surfaceY + 15 + Math.random() * (canvas.height - surfaceY - 30),
+                    vx: (Math.random() - 0.5) * 3,
+                    vy: (Math.random() - 0.5) * 3,
+                    isHighKE: Math.random() < 0.35,
+                    escaped: false
                 });
             }
 
-            window.changeMolecule = function() {
-                var mol = document.getElementById('sel-mol').value;
-                if (mol === 'H2O') {
-                    document.getElementById('m-angle').innerText = '104.5° (Bent V-Shape)';
-                    document.getElementById('m-pol').innerText = 'Polar (μ = 1.85 D)';
-                } else if (mol === 'CO2') {
-                    document.getElementById('m-angle').innerText = '180.0° (Linear)';
-                    document.getElementById('m-pol').innerText = 'Non-Polar (μ = 0 D)';
-                } else {
-                    document.getElementById('m-angle').innerText = '109.5° (Tetrahedral)';
-                    document.getElementById('m-pol').innerText = 'Non-Polar Symmetrical';
+            canvas.addEventListener('click', function(e) {
+                if (!gameActive) return;
+                var rect = canvas.getBoundingClientRect();
+                var clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+                var clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+                for (var i = 0; i < molecules.length; i++) {
+                    var m = molecules[i];
+                    if (!m.escaped && m.isHighKE) {
+                        var dist = Math.hypot(m.x - clickX, m.y - clickY);
+                        if (dist < 18) {
+                            evaporateMolecule(m);
+                            break;
+                        }
+                    }
+                }
+            });
+
+            function evaporateMolecule(m) {
+                m.escaped = true;
+                escapedCount++;
+                heatDrawn += 2.26;
+                currentTemp = Math.max(24.0, currentTemp - 0.45);
+                score += 20;
+
+                document.getElementById('eg-score').innerText = score;
+                document.getElementById('eg-tele-temp').innerText = currentTemp.toFixed(1) + ' °C';
+                document.getElementById('eg-tele-heat').innerText = heatDrawn.toFixed(1) + ' kJ';
+                document.getElementById('eg-tele-esc').innerText = escapedCount + ' / 15 Target';
+
+                if (currentTemp <= 30.0 && gameActive) {
+                    gameActive = false;
+                    document.getElementById('eg-status').innerText = '🎉 VICTORY! Latent Heat cooling achieved (' + currentTemp.toFixed(1) + '°C)!';
+                    document.getElementById('eg-status').style.color = '#34D399';
+                }
+            }
+
+            window.burstEvapMolecules = function() {
+                if (!gameActive) return;
+                var count = 0;
+                for (var i = 0; i < molecules.length; i++) {
+                    var m = molecules[i];
+                    if (!m.escaped && m.isHighKE && m.y < surfaceY + 40) {
+                        evaporateMolecule(m);
+                        count++;
+                        if (count >= 2) break;
+                    }
                 }
             };
 
-            function drawShadedSphere(proj, radius, c1, c2, label) {
-                var r = radius * proj.scale;
-                var grad = ctx.createRadialGradient(
-                    proj.x - r * 0.35, proj.y - r * 0.35, r * 0.1,
-                    proj.x, proj.y, r
-                );
-                grad.addColorStop(0, '#FFFFFF');
-                grad.addColorStop(0.2, c1);
-                grad.addColorStop(1, c2);
-
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(proj.x, proj.y, r, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (label) {
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.font = 'bold ' + Math.max(9, Math.round(11 * proj.scale)) + 'px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(label, proj.x, proj.y + 4);
+            window.resetEgGame = function() {
+                score = 0; timeLeft = 30; currentTemp = 37.0; heatDrawn = 0.0; escapedCount = 0;
+                gameActive = true;
+                document.getElementById('eg-score').innerText = '0';
+                document.getElementById('eg-timer').innerText = '30s';
+                document.getElementById('eg-tele-temp').innerText = '37.0 °C';
+                document.getElementById('eg-tele-heat').innerText = '0.0 kJ';
+                document.getElementById('eg-tele-esc').innerText = '0 / 15 Target';
+                document.getElementById('eg-status').innerText = 'Click gold molecules or increase Heat/Wind!';
+                document.getElementById('eg-status').style.color = '#38BDF8';
+                for (var i = 0; i < molecules.length; i++) {
+                    molecules[i].escaped = false;
+                    molecules[i].y = surfaceY + 15 + Math.random() * (canvas.height - surfaceY - 30);
                 }
-            }
+            };
 
-            function drawCylinderBond(p1, p2, width) {
-                var proj1 = project(p1);
-                var proj2 = project(p2);
-                ctx.strokeStyle = '#94A3B8';
-                ctx.lineWidth = width * ((proj1.scale + proj2.scale) / 2);
-                ctx.beginPath();
-                ctx.moveTo(proj1.x, proj1.y);
-                ctx.lineTo(proj2.x, proj2.y);
-                ctx.stroke();
-            }
+            window.updateEgParams = function() {
+                var heat = parseFloat(document.getElementById('eg-heat').value);
+                var wind = parseFloat(document.getElementById('eg-wind').value);
+                document.getElementById('eg-lbl-heat').innerText = 'Thermal KE: ' + heat + '°C';
+                document.getElementById('eg-lbl-wind').innerText = 'Vapor Clearing: ' + (wind >= 4 ? 'High' : wind >= 2 ? 'Moderate' : 'Low');
 
-            function render() {
+                for (var i = 0; i < molecules.length; i++) {
+                    if (Math.random() < (heat / 90)) molecules[i].isHighKE = true;
+                }
+            };
+
+            var timerInterval = setInterval(function() {
+                if (!gameActive) return;
+                timeLeft--;
+                document.getElementById('eg-timer').innerText = timeLeft + 's';
+                if (timeLeft <= 0) {
+                    gameActive = false;
+                    if (currentTemp <= 30.0) {
+                        document.getElementById('eg-status').innerText = '🎉 VICTORY! Latent Heat cooling achieved!';
+                        document.getElementById('eg-status').style.color = '#34D399';
+                    } else {
+                        document.getElementById('eg-status').innerText = '⏱️ TIME UP! Target not met (' + currentTemp.toFixed(1) + '°C). Try again!';
+                        document.getElementById('eg-status').style.color = '#EF4444';
+                    }
+                }
+            }, 1000);
+
+            function draw() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                if (isSpinning && !isDragging) {
-                    rotY += 0.008;
-                    updateRotBadge();
-                }
+                ctx.fillStyle = '#64748B';
+                ctx.font = '10px sans-serif';
+                ctx.fillText('Vapor Region (Atmosphere)', 20, 25);
 
-                var mol = document.getElementById('sel-mol').value;
+                var bLeft = 40, bRight = canvas.width - 40;
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+                ctx.fillRect(bLeft, surfaceY, bRight - bLeft, canvas.height - surfaceY - 8);
+                ctx.strokeStyle = '#60A5FA';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(bLeft, surfaceY, bRight - bLeft, canvas.height - surfaceY - 8);
 
-                // Render escaping 3D vapor particles
-                for (var v = 0; v < vaporParticles.length; v++) {
-                    var vp = vaporParticles[v];
-                    vp.y += vp.vy;
-                    vp.phase += 0.03;
-                    vp.x += Math.sin(vp.phase) * 0.4;
-                    if (vp.y < -150) {
-                        vp.y = -30;
-                        vp.x = (Math.random() - 0.5) * 140;
-                        vp.z = (Math.random() - 0.5) * 140;
+                ctx.strokeStyle = '#38BDF8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(bLeft, surfaceY);
+                ctx.lineTo(bRight, surfaceY);
+                ctx.stroke();
+
+                for (var i = 0; i < molecules.length; i++) {
+                    var m = molecules[i];
+                    if (m.escaped) {
+                        m.y -= 1.6;
+                        ctx.fillStyle = 'rgba(252, 211, 77, 0.7)';
+                        ctx.beginPath();
+                        ctx.arc(m.x, m.y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        m.x += m.vx; m.y += m.vy;
+                        if (m.x < bLeft + 10 || m.x > bRight - 10) m.vx *= -1;
+                        if (m.y > canvas.height - 15) m.vy *= -1;
+                        if (m.y < surfaceY + 4) {
+                            if (m.isHighKE && Math.random() < 0.08) {
+                                evaporateMolecule(m);
+                            } else {
+                                m.vy = Math.abs(m.vy);
+                            }
+                        }
+
+                        ctx.fillStyle = m.isHighKE ? '#F59E0B' : '#60A5FA';
+                        ctx.beginPath();
+                        ctx.arc(m.x, m.y, m.isHighKE ? 5 : 4, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (m.isHighKE) {
+                            ctx.strokeStyle = '#FCD34D';
+                            ctx.lineWidth = 1.5;
+                            ctx.stroke();
+                        }
                     }
-                    var pVap = project(vp);
-                    ctx.fillStyle = 'rgba(252, 211, 77, 0.75)';
-                    ctx.beginPath();
-                    ctx.arc(pVap.x, pVap.y, 2.5 * pVap.scale, 0, Math.PI * 2);
-                    ctx.fill();
                 }
 
-                // Atoms list based on active molecule
-                var atoms = [];
-                var bonds = [];
-
-                if (mol === 'H2O') {
-                    // Central Oxygen, 2 Hydrogens at 104.5 degrees
-                    var thetaHalf = (104.5 / 2) * Math.PI / 180;
-                    var bondLen = 65;
-                    var oPos = {x: 0, y: 15, z: 0};
-                    var h1Pos = {x: -bondLen * Math.sin(thetaHalf), y: 15 - bondLen * Math.cos(thetaHalf), z: 0};
-                    var h2Pos = {x: bondLen * Math.sin(thetaHalf), y: 15 - bondLen * Math.cos(thetaHalf), z: 0};
-
-                    bonds.push([oPos, h1Pos]);
-                    bonds.push([oPos, h2Pos]);
-
-                    atoms.push({pos: oPos, r: 34, c1: '#EF4444', c2: '#991B1B', name: 'O'});
-                    atoms.push({pos: h1Pos, r: 20, c1: '#E0F2FE', c2: '#0284C7', name: 'H'});
-                    atoms.push({pos: h2Pos, r: 20, c1: '#E0F2FE', c2: '#0284C7', name: 'H'});
-                } else if (mol === 'CO2') {
-                    var cPos = {x: 0, y: 0, z: 0};
-                    var o1Pos = {x: -80, y: 0, z: 0};
-                    var o2Pos = {x: 80, y: 0, z: 0};
-
-                    bonds.push([cPos, o1Pos]);
-                    bonds.push([cPos, o2Pos]);
-
-                    atoms.push({pos: cPos, r: 28, c1: '#64748B', c2: '#1E293B', name: 'C'});
-                    atoms.push({pos: o1Pos, r: 32, c1: '#EF4444', c2: '#991B1B', name: 'O'});
-                    atoms.push({pos: o2Pos, r: 32, c1: '#EF4444', c2: '#991B1B', name: 'O'});
-                } else {
-                    // CH4 Tetrahedral
-                    var cPos = {x: 0, y: 0, z: 0};
-                    var h1 = {x: 0, y: 65, z: 0};
-                    var h2 = {x: 61, y: -22, z: 0};
-                    var h3 = {x: -31, y: -22, z: 53};
-                    var h4 = {x: -31, y: -22, z: -53};
-
-                    bonds.push([cPos, h1]);
-                    bonds.push([cPos, h2]);
-                    bonds.push([cPos, h3]);
-                    bonds.push([cPos, h4]);
-
-                    atoms.push({pos: cPos, r: 28, c1: '#64748B', c2: '#1E293B', name: 'C'});
-                    atoms.push({pos: h1, r: 18, c1: '#E0F2FE', c2: '#0284C7', name: 'H'});
-                    atoms.push({pos: h2, r: 18, c1: '#E0F2FE', c2: '#0284C7', name: 'H'});
-                    atoms.push({pos: h3, r: 18, c1: '#E0F2FE', c2: '#0284C7', name: 'H'});
-                    atoms.push({pos: h4, r: 18, c1: '#E0F2FE', c2: '#0284C7', name: 'H'});
-                }
-
-                // Draw Bonds
-                for (var b = 0; b < bonds.length; b++) {
-                    drawCylinderBond(bonds[b][0], bonds[b][1], 8);
-                }
-
-                // Depth Sort Atoms (Painter's algorithm: draw farthest Z first)
-                atoms.forEach(function(atom) {
-                    atom.proj = project(atom.pos);
-                });
-                atoms.sort(function(a, b) { return a.proj.z - b.proj.z; });
-
-                // Draw Shaded Spheres
-                atoms.forEach(function(atom) {
-                    drawShadedSphere(atom.proj, atom.r, atom.c1, atom.c2, atom.name);
-                });
-
-                requestAnimationFrame(render);
+                requestAnimationFrame(draw);
             }
 
-            render();
+            draw();
         })();
         </script>
-        """.replace("__TOPIC__", (active_topic or "")[:25])
+        """
+        model_3d_html = concept_game_html
 
         diagram_svg = """
         <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; border-radius: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1;">
@@ -1386,325 +1256,194 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         phet_url = "https://phet.colorado.edu/sims/html/build-an-atom/latest/build-an-atom_all.html"
         explorer_3d_url = "https://molview.org/?cid=280"
 
-        # Interactive 3D Model: 3D Bohr Quantized Atomic Orbitals with Tilted Spatial Shells
-        model_3d_html = """
-        <div style="background: #0B1120; border-radius: 14px; padding: 12px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
+        # Interactive Concept Game: Bohr Quantized Shell Builder Challenge (2n² Rule)
+        concept_game_html = """
+        <div style="background: #0B1120; border-radius: 14px; padding: 14px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E293B; padding-bottom: 8px; margin-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-weight: 800; font-size: 13px; color: #38BDF8;">🌐 3D Quantized Atomic Orbital & Shell Explorer</span>
-                    <span style="background: #1E293B; border: 1px solid #334155; color: #F472B6; font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 700;">Spatial Orbits 3D</span>
+                    <span style="font-weight: 900; font-size: 13.5px; color: #38BDF8;">🕹️ Bohr Atomic Shell Builder: 2n² Quantized Capacity</span>
+                    <span style="background: #1E293B; border: 1px solid #334155; color: #F472B6; font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;">Atomic Physics Game</span>
                 </div>
-                <div style="font-size: 10.5px; color: #94A3B8;">
-                    🖱️ Click & drag to rotate in 3D • Scroll to zoom
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-size: 11px; color: #94A3B8;">SCORE: <strong id="bg-score" style="color: #34D399; font-size: 13px;">0</strong></span>
+                    <span style="font-size: 11px; color: #94A3B8;">ELEMENT: <strong id="bg-elem-name" style="color: #38BDF8; font-size: 13px;">Sodium (Na, Z=11)</strong></span>
                 </div>
+            </div>
+
+            <!-- Goal Ribbon -->
+            <div style="background: #131E32; border: 1px solid #1E293B; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; font-size: 11.5px; color: #CBD5E1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <div>
+                    🎯 <strong>Target:</strong> Fill K (max 2), L (max 8), M (max 18) shells to match Atomic Number <strong>Z = 11</strong>!
+                </div>
+                <div id="bg-status" style="font-weight: 800; color: #38BDF8;">Add electrons to K, L, M shells</div>
+            </div>
+
+            <!-- Canvas -->
+            <div style="position: relative; width: 100%; height: 185px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1.5px solid #334155; overflow: hidden;" id="bg-canvas-box">
+                <canvas id="bg-canvas" width="560" height="185" style="display: block; width: 100%; height: 100%;"></canvas>
             </div>
 
             <!-- Controls -->
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; background: #131E32; padding: 6px 12px; border-radius: 10px; border: 1px solid #1E293B;">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <label style="font-size: 11px; color: #94A3B8; font-weight: 700;">Element (Z):</label>
-                    <input type="range" id="sl-atom-z" min="1" max="18" value="11" oninput="update3DAtom()" style="width: 90px; accent-color: #38BDF8;">
-                    <span id="lbl-atom-elem" style="font-size: 11px; color: #38BDF8; font-weight: 800; min-width: 95px;">Na (Sodium Z=11)</span>
-                </div>
-                <div style="display: flex; gap: 6px; margin-left: auto;">
-                    <button onclick="toggleAtomSpin()" id="btn-spin-atom" style="background: #2563EB; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">⏸ Pause Spin</button>
-                    <button onclick="zoomAtom(1.15)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 +</button>
-                    <button onclick="zoomAtom(0.85)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 -</button>
-                    <button onclick="resetAtomCamera()" style="background: #334155; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">↺ Reset</button>
-                </div>
+            <div style="display: flex; gap: 8px; margin-top: 10px; background: #131E32; padding: 10px 14px; border-radius: 10px; border: 1px solid #1E293B; align-items: center; flex-wrap: wrap;">
+                <button onclick="addElectron('K')" style="background: #2563EB; color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                    + K Shell (Max 2)
+                </button>
+                <button onclick="addElectron('L')" style="background: #7C3AED; color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                    + L Shell (Max 8)
+                </button>
+                <button onclick="addElectron('M')" style="background: #059669; color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;">
+                    + M Shell (Max 18)
+                </button>
+                <button onclick="resetAtomGame()" style="background: #334155; color: white; border: none; padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: auto;">
+                    ↺ Clear
+                </button>
+                <button onclick="nextElementChallenge()" style="background: #D97706; color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;">
+                    Next Element ➔
+                </button>
             </div>
 
-            <!-- Canvas Container -->
-            <div style="position: relative; width: 100%; height: 215px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1px solid #1E293B; overflow: hidden; cursor: grab;" id="atom-container">
-                <canvas id="c3d-atom" width="580" height="215" style="display: block; width: 100%; height: 100%;"></canvas>
-                <div style="position: absolute; bottom: 6px; left: 10px; font-size: 10px; color: #64748B; pointer-events: none;">
-                    Red/Gold Center: Nucleus • Cyan Rings: Quantized K, L, M Shells • Glowing Blue: Electrons
+            <!-- Live Status -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; font-size: 10px;">
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #38BDF8;">
+                    <div style="color: #94A3B8;">K SHELL (n=1)</div>
+                    <div id="bg-tele-k" style="font-size: 12px; font-weight: 800; color: #38BDF8;">0 / 2</div>
                 </div>
-                <div id="rot-badge-atom" style="position: absolute; top: 6px; right: 10px; font-size: 10px; color: #94A3B8; background: rgba(15,23,42,0.85); padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;">
-                    Rot: 28° / -40°
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #C084FC;">
+                    <div style="color: #94A3B8;">L SHELL (n=2)</div>
+                    <div id="bg-tele-l" style="font-size: 12px; font-weight: 800; color: #C084FC;">0 / 8</div>
                 </div>
-            </div>
-
-            <!-- Readouts -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px;">
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #38BDF8;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">SHELL CONFIGURATION</div>
-                    <div id="a-config" style="font-size: 12.5px; font-weight: 800; color: #38BDF8;">K:2, L:8, M:1</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #34D399;">
+                    <div style="color: #94A3B8;">M SHELL (n=3)</div>
+                    <div id="bg-tele-m" style="font-size: 12px; font-weight: 800; color: #34D399;">0 / 18</div>
                 </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #F472B6;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">VALENCE & VALENCY</div>
-                    <div id="a-val" style="font-size: 12.5px; font-weight: 800; color: #F472B6;">1 Valence (Valency: +1)</div>
-                </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #34D399;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">NUCLEON MASS NUMBER (A)</div>
-                    <div id="a-mass" style="font-size: 12.5px; font-weight: 800; color: #34D399;">A = 23 (11p + 12n)</div>
-                </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #C084FC;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">BOHR POSTULATE</div>
-                    <div style="font-size: 12.5px; font-weight: 800; color: #C084FC;">mvr = nh / 2π ✓</div>
+                <div style="background: #131E32; padding: 4px 8px; border-radius: 6px; border-left: 2px solid #F59E0B;">
+                    <div style="color: #94A3B8;">TOTAL ELECTRONS</div>
+                    <div id="bg-tele-tot" style="font-size: 12px; font-weight: 800; color: #F59E0B;">0 / 11</div>
                 </div>
             </div>
         </div>
 
         <script>
         (function() {
-            var canvas = document.getElementById('c3d-atom');
+            var canvas = document.getElementById('bg-canvas');
             var ctx = canvas.getContext('2d');
-            var rotX = 0.35, rotY = -0.5;
-            var zoom = 1.0;
-            var isSpinning = true;
-            var isDragging = false;
-            var lastMouseX = 0, lastMouseY = 0;
-            var container = document.getElementById('atom-container');
-            var orbitAngle = 0;
-
-            var elemSymbols = [
-                'H (Z=1)', 'He (Z=2)', 'Li (Z=3)', 'Be (Z=4)', 'B (Z=5)', 'C (Z=6)',
-                'N (Z=7)', 'O (Z=8)', 'F (Z=9)', 'Ne (Z=10)', 'Na (Z=11)', 'Mg (Z=12)',
-                'Al (Z=13)', 'Si (Z=14)', 'P (Z=15)', 'S (Z=16)', 'Cl (Z=17)', 'Ar (Z=18)'
+            var score = 0;
+            var elements = [
+                { name: 'Sodium', symbol: 'Na', Z: 11, config: [2, 8, 1] },
+                { name: 'Carbon', symbol: 'C', Z: 6, config: [2, 4, 0] },
+                { name: 'Oxygen', symbol: 'O', Z: 8, config: [2, 6, 0] },
+                { name: 'Magnesium', symbol: 'Mg', Z: 12, config: [2, 8, 2] },
+                { name: 'Argon', symbol: 'Ar', Z: 18, config: [2, 8, 8] }
             ];
+            var currentIdx = 0;
+            var shells = { K: 0, L: 0, M: 0 };
+            var tick = 0;
 
-            container.addEventListener('mousedown', function(e) {
-                isDragging = true;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                container.style.cursor = 'grabbing';
-            });
-            window.addEventListener('mouseup', function() {
-                isDragging = false;
-                container.style.cursor = 'grab';
-            });
-            window.addEventListener('mousemove', function(e) {
-                if (!isDragging) return;
-                var dx = e.clientX - lastMouseX;
-                var dy = e.clientY - lastMouseY;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            });
+            function currentElem() { return elements[currentIdx]; }
 
-            container.addEventListener('touchstart', function(e) {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    lastMouseX = e.touches[0].clientX;
-                    lastMouseY = e.touches[0].clientY;
+            window.addElectron = function(shell) {
+                var maxCap = shell === 'K' ? 2 : shell === 'L' ? 8 : 18;
+                if (shells[shell] >= maxCap) {
+                    document.getElementById('bg-status').innerText = '⚠️ ' + shell + ' Shell Capacity Full! (Max ' + maxCap + ')';
+                    document.getElementById('bg-status').style.color = '#EF4444';
+                    return;
                 }
-            }, { passive: true });
-            window.addEventListener('touchmove', function(e) {
-                if (!isDragging || e.touches.length !== 1) return;
-                var dx = e.touches[0].clientX - lastMouseX;
-                var dy = e.touches[0].clientY - lastMouseY;
-                lastMouseX = e.touches[0].clientX;
-                lastMouseY = e.touches[0].clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            }, { passive: true });
-            window.addEventListener('touchend', function() { isDragging = false; });
-
-            container.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                if (e.deltaY < 0) zoom = Math.min(zoom * 1.08, 2.2);
-                else zoom = Math.max(zoom * 0.92, 0.5);
-            }, { passive: false });
-
-            window.toggleAtomSpin = function() {
-                isSpinning = !isSpinning;
-                var btn = document.getElementById('btn-spin-atom');
-                btn.innerText = isSpinning ? '⏸ Pause Spin' : '▶ Auto-Spin';
-                btn.style.background = isSpinning ? '#2563EB' : '#059669';
-            };
-            window.zoomAtom = function(factor) {
-                zoom = Math.max(0.5, Math.min(2.2, zoom * factor));
-            };
-            window.resetAtomCamera = function() {
-                rotX = 0.35; rotY = -0.5; zoom = 1.0;
-                updateRotBadge();
+                shells[shell]++;
+                updateTele();
+                checkCompletion();
             };
 
-            function updateRotBadge() {
-                var degX = Math.round(rotX * 180 / Math.PI);
-                var degY = Math.round(rotY * 180 / Math.PI);
-                var badge = document.getElementById('rot-badge-atom');
-                if (badge) badge.innerText = 'Rot: ' + degX + '° / ' + degY + '°';
+            function updateTele() {
+                var e = currentElem();
+                var tot = shells.K + shells.L + shells.M;
+                document.getElementById('bg-tele-k').innerText = shells.K + ' / 2';
+                document.getElementById('bg-tele-l').innerText = shells.L + ' / 8';
+                document.getElementById('bg-tele-m').innerText = shells.M + ' / 18';
+                document.getElementById('bg-tele-tot').innerText = tot + ' / ' + e.Z;
             }
 
-            function project(p) {
-                var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-                var x1 = p.x * cosY + p.z * sinY;
-                var z1 = -p.x * sinY + p.z * cosY;
-
-                var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-                var y2 = p.y * cosX - z1 * sinX;
-                var z2 = p.y * sinX + z1 * cosX;
-
-                var d = 380;
-                var scale = (d / (d + z2)) * zoom;
-                return {
-                    x: canvas.width / 2 + x1 * scale,
-                    y: canvas.height / 2 - y2 * scale,
-                    z: z2,
-                    scale: scale
-                };
-            }
-
-            window.update3DAtom = function() {
-                var Z = parseInt(document.getElementById('sl-atom-z').value);
-                document.getElementById('lbl-atom-elem').innerText = elemSymbols[Z - 1];
-
-                var K = Math.min(Z, 2);
-                var rem1 = Z - K;
-                var L = Math.min(rem1, 8);
-                var rem2 = rem1 - L;
-                var M = Math.min(rem2, 8);
-
-                var cfg = 'K:' + K + (L > 0 ? ', L:' + L : '') + (M > 0 ? ', M:' + M : '');
-                document.getElementById('a-config').innerText = cfg;
-
-                var valence = M > 0 ? M : (L > 0 ? L : K);
-                var valency = valence <= 4 ? '+' + valence : (valence === 8 ? '0 (Inert Noble)' : '-' + (8 - valence));
-                document.getElementById('a-val').innerText = valence + ' Valence (Valency: ' + valency + ')';
-
-                var neutrons = Math.round(Z * 1.15);
-                document.getElementById('a-mass').innerText = 'A = ' + (Z + neutrons) + ' (' + Z + 'p + ' + neutrons + 'n)';
-            };
-
-            function drawRing3D(radius, tiltX, tiltY, color) {
-                var segments = 48;
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1.5;
-                ctx.setLineDash([4, 3]);
-                ctx.beginPath();
-                for (var i = 0; i <= segments; i++) {
-                    var angle = (i / segments) * Math.PI * 2;
-                    // Circle in XY plane tilted by tiltX and tiltY
-                    var x0 = radius * Math.cos(angle);
-                    var y0 = radius * Math.sin(angle);
-                    var z0 = 0;
-
-                    // Tilt around X
-                    var y1 = y0 * Math.cos(tiltX) - z0 * Math.sin(tiltX);
-                    var z1 = y0 * Math.sin(tiltX) + z0 * Math.cos(tiltX);
-
-                    // Tilt around Y
-                    var x2 = x0 * Math.cos(tiltY) + z1 * Math.sin(tiltY);
-                    var z2 = -x0 * Math.sin(tiltY) + z1 * Math.cos(tiltY);
-
-                    var pt = project({x: x2, y: y1, z: z2});
-                    if (i === 0) ctx.moveTo(pt.x, pt.y);
-                    else ctx.lineTo(pt.x, pt.y);
+            function checkCompletion() {
+                var e = currentElem();
+                if (shells.K === e.config[0] && shells.L === e.config[1] && shells.M === e.config[2]) {
+                    score += 100;
+                    document.getElementById('bg-score').innerText = score;
+                    document.getElementById('bg-status').innerText = '🎉 PERFECT! ' + e.name + ' (' + e.config.filter(function(x){return x>0;}).join(',') + ') Stable Atom Synthesized!';
+                    document.getElementById('bg-status').style.color = '#34D399';
                 }
-                ctx.stroke();
-                ctx.setLineDash([]);
             }
 
-            function getRingPoint(radius, angle, tiltX, tiltY) {
-                var x0 = radius * Math.cos(angle);
-                var y0 = radius * Math.sin(angle);
-                var z0 = 0;
+            window.resetAtomGame = function() {
+                shells = { K: 0, L: 0, M: 0 };
+                updateTele();
+                document.getElementById('bg-status').innerText = 'Add electrons to K, L, M shells';
+                document.getElementById('bg-status').style.color = '#38BDF8';
+            };
 
-                var y1 = y0 * Math.cos(tiltX) - z0 * Math.sin(tiltX);
-                var z1 = y0 * Math.sin(tiltX) + z0 * Math.cos(tiltX);
+            window.nextElementChallenge = function() {
+                currentIdx = (currentIdx + 1) % elements.length;
+                var e = currentElem();
+                document.getElementById('bg-elem-name').innerText = e.name + ' (' + e.symbol + ', Z=' + e.Z + ')';
+                resetAtomGame();
+            };
 
-                var x2 = x0 * Math.cos(tiltY) + z1 * Math.sin(tiltY);
-                var z2 = -x0 * Math.sin(tiltY) + z1 * Math.cos(tiltY);
-
-                return {x: x2, y: y1, z: z2};
-            }
-
-            function render() {
+            function draw() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+                tick += 0.02;
 
-                if (isSpinning && !isDragging) {
-                    rotY += 0.007;
-                    updateRotBadge();
-                }
+                var cx = canvas.width / 2;
+                var cy = canvas.height / 2;
+                var e = currentElem();
 
-                orbitAngle += 0.025;
-
-                var Z = parseInt(document.getElementById('sl-atom-z').value);
-                var K = Math.min(Z, 2);
-                var rem1 = Z - K;
-                var L = Math.min(rem1, 8);
-                var rem2 = rem1 - L;
-                var M = Math.min(rem2, 8);
-
-                // 3 Shell Spatial Tilts
-                var shellsData = [
-                    {r: 45, count: K, tiltX: 0, tiltY: 0, speed: 1.6, color: 'rgba(56, 189, 248, 0.45)'},
-                    {r: 78, count: L, tiltX: 0.9, tiltY: 0.4, speed: 1.0, color: 'rgba(244, 114, 182, 0.45)'},
-                    {r: 108, count: M, tiltX: -0.9, tiltY: 0.8, speed: 0.7, color: 'rgba(52, 211, 153, 0.45)'}
-                ];
-
-                // Draw Orbital Rings
-                shellsData.forEach(function(s) {
-                    if (s.count > 0) {
-                        drawRing3D(s.r, s.tiltX, s.tiltY, s.color);
-                    }
-                });
-
-                // Draw Orbiting Electrons
-                shellsData.forEach(function(s) {
-                    if (s.count > 0) {
-                        for (var e = 0; e < s.count; e++) {
-                            var theta = orbitAngle * s.speed + (e * (Math.PI * 2 / s.count));
-                            var p3d = getRingPoint(s.r, theta, s.tiltX, s.tiltY);
-                            var proj = project(p3d);
-
-                            // Glowing Cyan Electron
-                            ctx.fillStyle = '#38BDF8';
-                            ctx.beginPath();
-                            ctx.arc(proj.x, proj.y, 4 * proj.scale, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.strokeStyle = '#FFFFFF';
-                            ctx.lineWidth = 1;
-                            ctx.stroke();
-                        }
-                    }
-                });
-
-                // Draw Central Nucleus Sphere (Protons & Neutrons)
-                var pCenter = project({x: 0, y: 0, z: 0});
-                var nRadius = 18 * pCenter.scale;
-
-                // Pulsating Corona
-                var coronaRad = nRadius * (1.3 + 0.1 * Math.sin(orbitAngle * 3));
-                var coronaGrad = ctx.createRadialGradient(pCenter.x, pCenter.y, nRadius * 0.5, pCenter.x, pCenter.y, coronaRad);
-                coronaGrad.addColorStop(0, 'rgba(239, 68, 68, 0.5)');
-                coronaGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-                ctx.fillStyle = coronaGrad;
+                // Nucleus
+                ctx.fillStyle = '#EF4444';
                 ctx.beginPath();
-                ctx.arc(pCenter.x, pCenter.y, coronaRad, 0, Math.PI * 2);
+                ctx.arc(cx, cy, 18, 0, Math.PI * 2);
                 ctx.fill();
-
-                // Nucleus Core
-                var nGrad = ctx.createRadialGradient(pCenter.x - nRadius * 0.3, pCenter.y - nRadius * 0.3, nRadius * 0.1, pCenter.x, pCenter.y, nRadius);
-                nGrad.addColorStop(0, '#FFFFFF');
-                nGrad.addColorStop(0.3, '#EF4444');
-                nGrad.addColorStop(1, '#991B1B');
-
-                ctx.fillStyle = nGrad;
-                ctx.beginPath();
-                ctx.arc(pCenter.x, pCenter.y, nRadius, 0, Math.PI * 2);
-                ctx.fill();
-
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = 'bold ' + Math.max(9, Math.round(10 * pCenter.scale)) + 'px sans-serif';
+                ctx.font = 'bold 11px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(Z + 'p', pCenter.x, pCenter.y + 3);
+                ctx.fillText(e.symbol, cx, cy + 4);
 
-                requestAnimationFrame(render);
+                // Shell rings: K=40, L=65, M=85
+                var radii = { K: 38, L: 62, M: 82 };
+                var colors = { K: '#38BDF8', L: '#C084FC', M: '#34D399' };
+
+                ['K', 'L', 'M'].forEach(function(sh, idx) {
+                    var r = radii[sh];
+                    ctx.strokeStyle = colors[sh];
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Draw electrons in orbit
+                    var count = shells[sh];
+                    for (var i = 0; i < count; i++) {
+                        var angle = (i / count) * Math.PI * 2 + tick * (idx === 1 ? -1 : 1);
+                        var ex = cx + r * Math.cos(angle);
+                        var ey = cy + r * Math.sin(angle);
+
+                        ctx.fillStyle = colors[sh];
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                });
+
+                requestAnimationFrame(draw);
             }
 
-            window.update3DAtom();
-            render();
+            updateTele();
+            draw();
         })();
         </script>
-        """.replace("__TOPIC__", (active_topic or "")[:25])
+        """
+        model_3d_html = concept_game_html
 
         diagram_svg = """
         <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; border-radius: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1;">
@@ -1867,270 +1606,145 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         phet_url = "https://phet.colorado.edu/sims/html/graphing-lines/latest/graphing-lines_all.html"
         explorer_3d_url = "https://www.geogebra.org/3d"
 
-        # Interactive 3D Model: 3D Cartesian Coordinate Space & Intersecting Plane
-        model_3d_html = """
-        <div style="background: #0B1120; border-radius: 14px; padding: 12px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
+        # Interactive Concept Game: Rational vs Irrational Speed Sort Challenge
+        concept_game_html = """
+        <div style="background: #0B1120; border-radius: 14px; padding: 14px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1E293B; padding-bottom: 8px; margin-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-weight: 800; font-size: 13px; color: #38BDF8;">🌐 3D Cartesian Space & Intersecting Plane Explorer</span>
-                    <span style="background: #1E293B; border: 1px solid #334155; color: #FBBF24; font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 700;">Spatial Math ℝ³</span>
+                    <span style="font-weight: 900; font-size: 13.5px; color: #38BDF8;">🕹️ Rational vs Irrational Speed Sort Arcade</span>
+                    <span style="background: #1E293B; border: 1px solid #334155; color: #FBBF24; font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;">Math Mini-Game</span>
                 </div>
-                <div style="font-size: 10.5px; color: #94A3B8;">
-                    🖱️ Click & drag to rotate in 3D • Scroll to zoom
-                </div>
-            </div>
-
-            <!-- Controls -->
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; background: #131E32; padding: 6px 12px; border-radius: 10px; border: 1px solid #1E293B;">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <label style="font-size: 11px; color: #94A3B8; font-weight: 700;">Plane Coefficient (a):</label>
-                    <input type="range" id="sl-plane-a" min="-2" max="2" step="0.5" value="1" oninput="update3DMath()" style="width: 70px; accent-color: #38BDF8;">
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <label style="font-size: 11px; color: #94A3B8; font-weight: 700;">Height (c):</label>
-                    <input type="range" id="sl-plane-c" min="-30" max="30" value="10" oninput="update3DMath()" style="width: 70px; accent-color: #F59E0B;">
-                </div>
-                <div style="display: flex; gap: 6px; margin-left: auto;">
-                    <button onclick="toggleMathSpin()" id="btn-spin-math" style="background: #2563EB; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">⏸ Pause Spin</button>
-                    <button onclick="zoomMath(1.15)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 +</button>
-                    <button onclick="zoomMath(0.85)" style="background: #1E293B; color: #E2E8F0; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔍 -</button>
-                    <button onclick="resetMathCamera()" style="background: #334155; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">↺ Reset</button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-size: 11px; color: #94A3B8;">SCORE: <strong id="mg-score" style="color: #34D399; font-size: 13px;">0</strong></span>
+                    <span style="font-size: 11px; color: #94A3B8;">STREAK: <strong id="mg-streak" style="color: #F59E0B; font-size: 13px;">0x</strong></span>
                 </div>
             </div>
 
-            <!-- Canvas Container -->
-            <div style="position: relative; width: 100%; height: 215px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1px solid #1E293B; overflow: hidden; cursor: grab;" id="math-container">
-                <canvas id="c3d-math" width="580" height="215" style="display: block; width: 100%; height: 100%;"></canvas>
-                <div style="position: absolute; bottom: 6px; left: 10px; font-size: 10px; color: #64748B; pointer-events: none;">
-                    Red: X-axis • Green: Y-axis • Blue: Z-axis • Cyan Plane: ax + by + cz = d
+            <!-- Goal Ribbon -->
+            <div style="background: #131E32; border: 1px solid #1E293B; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; font-size: 11.5px; color: #CBD5E1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <div>
+                    🎯 <strong>Mission:</strong> Sort the falling number into <strong>Rational Q (p/q)</strong> or <strong>Irrational Q' (non-terminating & non-recurring)</strong>!
                 </div>
-                <div id="rot-badge-math" style="position: absolute; top: 6px; right: 10px; font-size: 10px; color: #94A3B8; background: rgba(15,23,42,0.85); padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;">
-                    Rot: 25° / -45°
-                </div>
+                <div id="mg-status" style="font-weight: 800; color: #38BDF8;">Sort before timer runs out!</div>
             </div>
 
-            <!-- Readouts -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px;">
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #38BDF8;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">3D PLANE EQUATION</div>
-                    <div id="m-eqn" style="font-size: 12.5px; font-weight: 800; color: #38BDF8;">z = 1.0x + 0.5y + 10</div>
-                </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #F59E0B;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">Z-INTERCEPT POINT</div>
-                    <div id="m-zint" style="font-size: 12.5px; font-weight: 800; color: #F59E0B;">(0, 0, 10)</div>
-                </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #34D399;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">NORMAL VECTOR (n)</div>
-                    <div id="m-normvec" style="font-size: 12.5px; font-weight: 800; color: #34D399;">n = ⟨-1.0, -0.5, 1⟩</div>
-                </div>
-                <div style="background: #131E32; padding: 6px 10px; border-radius: 8px; border-left: 3px solid #C084FC;">
-                    <div style="font-size: 9.5px; color: #94A3B8;">DIMENSIONALITY</div>
-                    <div style="font-size: 12.5px; font-weight: 800; color: #C084FC;">3-Manifold Euclidean</div>
-                </div>
+            <!-- Canvas -->
+            <div style="position: relative; width: 100%; height: 185px; background: radial-gradient(circle at center, #1E293B 0%, #0F172A 100%); border-radius: 10px; border: 1.5px solid #334155; overflow: hidden;" id="mg-canvas-box">
+                <canvas id="mg-canvas" width="560" height="185" style="display: block; width: 100%; height: 100%;"></canvas>
+            </div>
+
+            <!-- Big Sorting Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
+                <button onclick="sortNumber('rational')" style="background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(37,99,235,0.35);">
+                    🔵 SORT AS RATIONAL (Q: p/q)
+                </button>
+                <button onclick="sortNumber('irrational')" style="background: linear-gradient(135deg, #B45309 0%, #D97706 100%); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(217,119,6,0.35);">
+                    🟡 SORT AS IRRATIONAL (Q': Surds/π)
+                </button>
+            </div>
+
+            <!-- Explanation Callout -->
+            <div id="mg-expl" style="margin-top: 8px; background: #131E32; padding: 6px 12px; border-radius: 8px; border-left: 3px solid #38BDF8; font-size: 11px; color: #94A3B8;">
+                Pedagogical Rule: Rational numbers terminate or repeat in decimal form. Irrational numbers are non-terminating & non-recurring.
             </div>
         </div>
 
         <script>
         (function() {
-            var canvas = document.getElementById('c3d-math');
+            var canvas = document.getElementById('mg-canvas');
             var ctx = canvas.getContext('2d');
-            var rotX = 0.4, rotY = -0.7;
-            var zoom = 1.0;
-            var isSpinning = true;
-            var isDragging = false;
-            var lastMouseX = 0, lastMouseY = 0;
-            var container = document.getElementById('math-container');
+            var score = 0, streak = 0;
+            var numbers = [
+                { val: '3/8', type: 'rational', expl: '3/8 = 0.375 (Terminating decimal = p/q form)' },
+                { val: '√2', type: 'irrational', expl: '√2 = 1.41421... (Non-terminating & non-recurring surd)' },
+                { val: '0.333...', type: 'rational', expl: '0.333... = 1/3 (Non-terminating repeating decimal)' },
+                { val: 'π', type: 'irrational', expl: 'π = 3.14159... (Transcendental non-recurring constant)' },
+                { val: '√25', type: 'rational', expl: '√25 = 5 = 5/1 (Square root of perfect square is an integer)' },
+                { val: '√7', type: 'irrational', expl: '√7 is not a perfect square, hence irrational' },
+                { val: '22/7', type: 'rational', expl: '22/7 is explicitly written in p/q form (q != 0)' },
+                { val: '-4/5', type: 'rational', expl: '-4/5 = -0.8 (Negative terminating fraction)' },
+                { val: '0.1010010001...', type: 'irrational', expl: 'Non-repeating pattern of zeroes makes it irrational' },
+                { val: '√81', type: 'rational', expl: '√81 = 9 = 9/1 (Perfect square root = Rational)' }
+            ];
+            var currentIdx = 0;
+            var numY = 25;
 
-            container.addEventListener('mousedown', function(e) {
-                isDragging = true;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                container.style.cursor = 'grabbing';
-            });
-            window.addEventListener('mouseup', function() {
-                isDragging = false;
-                container.style.cursor = 'grab';
-            });
-            window.addEventListener('mousemove', function(e) {
-                if (!isDragging) return;
-                var dx = e.clientX - lastMouseX;
-                var dy = e.clientY - lastMouseY;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            });
+            function currentNum() { return numbers[currentIdx]; }
 
-            container.addEventListener('touchstart', function(e) {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    lastMouseX = e.touches[0].clientX;
-                    lastMouseY = e.touches[0].clientY;
+            window.sortNumber = function(chosenType) {
+                var n = currentNum();
+                if (chosenType === n.type) {
+                    streak++;
+                    score += 50 * streak;
+                    document.getElementById('mg-score').innerText = score;
+                    document.getElementById('mg-streak').innerText = streak + 'x';
+                    document.getElementById('mg-status').innerText = '🎉 CORRECT! (+ ' + (50 * streak) + ' PTS)';
+                    document.getElementById('mg-status').style.color = '#34D399';
+                } else {
+                    streak = 0;
+                    document.getElementById('mg-streak').innerText = '0x';
+                    document.getElementById('mg-status').innerText = '❌ INCORRECT! ' + n.val + ' is ' + n.type.toUpperCase();
+                    document.getElementById('mg-status').style.color = '#EF4444';
                 }
-            }, { passive: true });
-            window.addEventListener('touchmove', function(e) {
-                if (!isDragging || e.touches.length !== 1) return;
-                var dx = e.touches[0].clientX - lastMouseX;
-                var dy = e.touches[0].clientY - lastMouseY;
-                lastMouseX = e.touches[0].clientX;
-                lastMouseY = e.touches[0].clientY;
-                rotY += dx * 0.012;
-                rotX += dy * 0.012;
-                rotX = Math.max(-1.3, Math.min(1.3, rotX));
-                updateRotBadge();
-            }, { passive: true });
-            window.addEventListener('touchend', function() { isDragging = false; });
-
-            container.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                if (e.deltaY < 0) zoom = Math.min(zoom * 1.08, 2.2);
-                else zoom = Math.max(zoom * 0.92, 0.5);
-            }, { passive: false });
-
-            window.toggleMathSpin = function() {
-                isSpinning = !isSpinning;
-                var btn = document.getElementById('btn-spin-math');
-                btn.innerText = isSpinning ? '⏸ Pause Spin' : '▶ Auto-Spin';
-                btn.style.background = isSpinning ? '#2563EB' : '#059669';
-            };
-            window.zoomMath = function(factor) {
-                zoom = Math.max(0.5, Math.min(2.2, zoom * factor));
-            };
-            window.resetMathCamera = function() {
-                rotX = 0.4; rotY = -0.7; zoom = 1.0;
-                updateRotBadge();
+                document.getElementById('mg-expl').innerText = '💡 Why: ' + n.expl;
+                currentIdx = (currentIdx + 1) % numbers.length;
+                numY = 25;
             };
 
-            function updateRotBadge() {
-                var degX = Math.round(rotX * 180 / Math.PI);
-                var degY = Math.round(rotY * 180 / Math.PI);
-                var badge = document.getElementById('rot-badge-math');
-                if (badge) badge.innerText = 'Rot: ' + degX + '° / ' + degY + '°';
-            }
-
-            function project(p) {
-                var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-                var x1 = p.x * cosY + p.z * sinY;
-                var z1 = -p.x * sinY + p.z * cosY;
-
-                var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-                var y2 = p.y * cosX - z1 * sinX;
-                var z2 = p.y * sinX + z1 * cosX;
-
-                var d = 380;
-                var scale = (d / (d + z2)) * zoom;
-                return {
-                    x: canvas.width / 2 + x1 * scale,
-                    y: canvas.height / 2 - y2 * scale,
-                    z: z2,
-                    scale: scale
-                };
-            }
-
-            function drawLine3D(p1, p2, color, width, dash) {
-                var proj1 = project(p1);
-                var proj2 = project(p2);
-                ctx.strokeStyle = color;
-                ctx.lineWidth = width || 2;
-                ctx.setLineDash(dash || []);
-                ctx.beginPath();
-                ctx.moveTo(proj1.x, proj1.y);
-                ctx.lineTo(proj2.x, proj2.y);
-                ctx.stroke();
-                ctx.setLineDash([]);
-            }
-
-            window.update3DMath = function() {
-                var a = parseFloat(document.getElementById('sl-plane-a').value);
-                var c = parseFloat(document.getElementById('sl-plane-c').value);
-                document.getElementById('m-eqn').innerText = 'z = ' + a + 'x + 0.5y + ' + c;
-                document.getElementById('m-zint').innerText = '(0, 0, ' + c + ')';
-                document.getElementById('m-normvec').innerText = 'n = ⟨' + (-a).toFixed(1) + ', -0.5, 1⟩';
-            };
-
-            function render() {
+            function draw() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var n = currentNum();
 
-                if (isSpinning && !isDragging) {
-                    rotY += 0.007;
-                    updateRotBadge();
-                }
+                // Collectors
+                // Left Rational
+                ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
+                ctx.strokeStyle = '#2563EB';
+                ctx.lineWidth = 2;
+                ctx.roundRect(20, 110, 160, 65, 10);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#60A5FA';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Rational Zone (Q)', 100, 138);
+                ctx.font = '9.5px sans-serif';
+                ctx.fillText('p/q, terminating, repeating', 100, 155);
 
-                var a = parseFloat(document.getElementById('sl-plane-a').value);
-                var c = parseFloat(document.getElementById('sl-plane-c').value);
+                // Right Irrational
+                ctx.fillStyle = 'rgba(217, 119, 6, 0.2)';
+                ctx.strokeStyle = '#D97706';
+                ctx.lineWidth = 2;
+                ctx.roundRect(canvas.width - 180, 110, 160, 65, 10);
+                ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#FBBF24';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('Irrational Zone (Q')', canvas.width - 100, 138);
+                ctx.font = '9.5px sans-serif';
+                ctx.fillText('Non-terminating & non-recurring', canvas.width - 100, 155);
 
-                // 3D Cartesian Axes
-                // X (Red)
-                drawLine3D({x: -110, y: 0, z: 0}, {x: 110, y: 0, z: 0}, '#EF4444', 2.5);
-                var pX = project({x: 115, y: 0, z: 0});
-                ctx.fillStyle = '#EF4444';
-                ctx.font = 'bold 11px sans-serif';
-                ctx.fillText('+X', pX.x, pX.y);
+                // Falling Number Orb
+                numY += 0.4;
+                if (numY > 95) numY = 25;
 
-                // Y (Green)
-                drawLine3D({x: 0, y: -90, z: 0}, {x: 0, y: 90, z: 0}, '#10B981', 2.5);
-                var pY = project({x: 0, y: 95, z: 0});
-                ctx.fillStyle = '#10B981';
-                ctx.fillText('+Y', pY.x, pY.y);
-
-                // Z (Blue)
-                drawLine3D({x: 0, y: 0, z: -110}, {x: 0, y: 0, z: 110}, '#3B82F6', 2.5);
-                var pZ = project({x: 0, y: 0, z: 115});
-                ctx.fillStyle = '#3B82F6';
-                ctx.fillText('+Z', pZ.x, pZ.y);
-
-                // Reference Base Grid (XY Plane)
-                for (var gx = -80; gx <= 80; gx += 40) {
-                    drawLine3D({x: gx, y: 0, z: -80}, {x: gx, y: 0, z: 80}, '#1E293B', 1);
-                }
-                for (var gz = -80; gz <= 80; gz += 40) {
-                    drawLine3D({x: -80, y: 0, z: gz}, {x: 80, y: 0, z: gz}, '#1E293B', 1);
-                }
-
-                // 3D Intersecting Plane: 4 Corners
-                var w = 70;
-                var p1 = {x: -w, y: -w * 0.5 + c, z: -w * a};
-                var p2 = {x: w, y: -w * 0.5 + c, z: w * a};
-                var p3 = {x: w, y: w * 0.5 + c, z: w * a + 30};
-                var p4 = {x: -w, y: w * 0.5 + c, z: -w * a + 30};
-
-                var pr1 = project(p1), pr2 = project(p2), pr3 = project(p3), pr4 = project(p4);
-
-                ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.fillStyle = '#38BDF8';
                 ctx.beginPath();
-                ctx.moveTo(pr1.x, pr1.y);
-                ctx.lineTo(pr2.x, pr2.y);
-                ctx.lineTo(pr3.x, pr3.y);
-                ctx.lineTo(pr4.x, pr4.y);
-                ctx.closePath();
+                ctx.arc(canvas.width / 2, numY, 26, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.stroke();
 
-                drawLine3D(p1, p2, '#38BDF8', 2);
-                drawLine3D(p2, p3, '#38BDF8', 2);
-                drawLine3D(p3, p4, '#38BDF8', 2);
-                drawLine3D(p4, p1, '#38BDF8', 2);
+                ctx.fillStyle = '#0F172A';
+                ctx.font = 'bold 15px sans-serif';
+                ctx.fillText(n.val, canvas.width / 2, numY + 5);
 
-                // Normal Vector Vector Arrow
-                var nStart = {x: 0, y: c, z: 0};
-                var nEnd = {x: -a * 35, y: c + 45, z: 30};
-                drawLine3D(nStart, nEnd, '#F59E0B', 3);
-                var prEnd = project(nEnd);
-                ctx.fillStyle = '#F59E0B';
-                ctx.beginPath();
-                ctx.arc(prEnd.x, prEnd.y, 4, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillText('n', prEnd.x + 6, prEnd.y);
-
-                requestAnimationFrame(render);
+                requestAnimationFrame(draw);
             }
 
-            window.update3DMath();
-            render();
+            draw();
         })();
         </script>
-        """.replace("__TOPIC__", (active_topic or "")[:25])
+        """
+        model_3d_html = concept_game_html
 
         diagram_svg = """
         <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; border-radius: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1;">
@@ -2351,10 +1965,10 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
             "description": "Full interactive virtual laboratory embed used worldwide by CBSE, ICSE, and international educational boards."
         },
         {
-            "id": "explorer_3d",
-            "title": "🌐 3D Interactive Model & Spatial Explorer",
-            "tag": "Client-Side 3D Canvas / WebGL",
-            "description": "Interactive 3D inspection, rotation, and pitch controls for molecular geometries, orbital planes, and coordinates."
+            "id": "concept_game",
+            "title": "🕹️ Interactive Concept Game",
+            "tag": "Gamified Concept Mastery Arcade",
+            "description": "Engaging interactive challenge to master curriculum principles through playable physics and chemistry game mechanics."
         },
         {
             "id": "exam_diagram",
@@ -2372,6 +1986,7 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         "workflow_mermaid": workflow_mermaid,
         "phet_url": phet_url,
         "explorer_3d_url": explorer_3d_url,
+        "concept_game_html": concept_game_html,
         "model_3d_html": model_3d_html,
         "diagram_svg": diagram_svg,
         "diagram_svg_html": diagram_svg_html,

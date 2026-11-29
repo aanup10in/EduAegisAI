@@ -23,406 +23,746 @@ import {
   GraduationCap,
   Atom,
   FlaskConical,
-  Calculator
+  Calculator,
+  Gamepad2,
+  Trophy,
+  Flame,
+  Wind,
+  Zap
 } from "lucide-react";
 import { CURRICULUM_DATA, AVAILABLE_BOARDS, Subject, Chapter, ConceptDetail } from "@/lib/curriculum";
 
-// 3D Spatial Interactive Explorer Component (Client-Side WebGL / 3D Canvas)
-const Interactive3DViewer: React.FC<{ topic: string }> = ({ topic }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isSpinning, setIsSpinning] = useState(true);
-  const [zoom, setZoom] = useState(1.0);
-  const isDraggingRef = useRef(false);
-  const lastMouseRef = useRef({ x: 0, y: 0 });
-  const rotRef = useRef({ x: 0.35, y: -0.55 });
-  const isSpinningRef = useRef(true);
-  const zoomRef = useRef(1.0);
+// Interactive Concept Game Arcade Component (Gamified Concept Mastery)
+interface ConceptGameProps {
+  topic: string;
+  subject?: string;
+}
+
+const InteractiveConceptGame: React.FC<ConceptGameProps> = ({ topic, subject = "" }) => {
+  const topLower = topic.toLowerCase();
+  const subLower = subject.toLowerCase();
+
+  const getInitialGame = () => {
+    if (topLower.includes("evaporat") || topLower.includes("matter")) return "latent_heat";
+    if (topLower.includes("atom") || topLower.includes("bohr") || topLower.includes("rutherford")) return "bohr_atom";
+    if (
+      topLower.includes("rational") ||
+      topLower.includes("irrational") ||
+      topLower.includes("linear") ||
+      topLower.includes("equation") ||
+      topLower.includes("coordinate") ||
+      topLower.includes("number") ||
+      subLower.includes("math")
+    ) {
+      return "rational_sort";
+    }
+    return "newton_dock";
+  };
+
+  const [activeGame, setActiveGame] = useState<"newton_dock" | "latent_heat" | "bohr_atom" | "rational_sort">(getInitialGame);
 
   useEffect(() => {
-    isSpinningRef.current = isSpinning;
-  }, [isSpinning]);
+    setActiveGame(getInitialGame());
+  }, [topic, subject]);
+
+  // ==========================================
+  // GAME 1: NEWTON'S FORCE DOCKING CHALLENGE (F = ma)
+  // ==========================================
+  const [newtonDist, setNewtonDist] = useState(300); // meters
+  const [newtonVel, setNewtonVel] = useState(0); // m/s
+  const [newtonMass, setNewtonMass] = useState(5); // kg
+  const [newtonForce, setNewtonForce] = useState(0); // N
+  const [newtonFuel, setNewtonFuel] = useState(100); // %
+  const [newtonScore, setNewtonScore] = useState(0);
+  const [newtonStreak, setNewtonStreak] = useState(0);
+  const [newtonStatus, setNewtonStatus] = useState<"ready" | "flying" | "docked_perfect" | "docked_slow" | "crashed">("ready");
+  const [newtonFeedback, setNewtonFeedback] = useState("Target: Dock probe at 0m. Safe docking speed: 15 - 45 m/s. Accelerate then brake!");
 
   useEffect(() => {
-    zoomRef.current = zoom;
-  }, [zoom]);
+    if (newtonStatus !== "flying") return;
+    const interval = setInterval(() => {
+      setNewtonDist((prevDist) => {
+        const nextDist = prevDist - newtonVel * 0.12;
+        if (nextDist <= 0) {
+          if (newtonVel >= 15 && newtonVel <= 45) {
+            setNewtonStatus("docked_perfect");
+            setNewtonScore((s) => s + 100 * (newtonStreak + 1));
+            setNewtonStreak((st) => st + 1);
+            setNewtonFeedback(`🎉 PERFECT DOCK! Velocity v = ${newtonVel.toFixed(1)} m/s (safe window: 15-45 m/s). F = ma applied flawlessly! +100 PTS`);
+          } else if (newtonVel > 45) {
+            setNewtonStatus("crashed");
+            setNewtonStreak(0);
+            setNewtonFeedback(`💥 CRASH! Docked at ${newtonVel.toFixed(1)} m/s (>45 m/s max safe limit). Apply retro braking thrusters earlier!`);
+          } else {
+            setNewtonStatus("docked_slow");
+            setNewtonScore((s) => s + 40);
+            setNewtonFeedback(`✓ Slow Landing: v = ${newtonVel.toFixed(1)} m/s. Probe docked safely but took extra time.`);
+          }
+          return 0;
+        }
+        return nextDist;
+      });
+    }, 100);
+    return () => clearInterval(interval);
+  }, [newtonStatus, newtonVel, newtonStreak]);
+
+  const applyNewtonThrust = (forceVal: number) => {
+    if (newtonFuel <= 0 || newtonStatus === "docked_perfect" || newtonStatus === "docked_slow" || newtonStatus === "crashed") return;
+    const accel = forceVal / newtonMass;
+    setNewtonVel((v) => Math.max(0, +(v + accel * 0.4).toFixed(1)));
+    setNewtonForce(forceVal);
+    setNewtonFuel((f) => Math.max(0, f - 4));
+    if (newtonStatus === "ready") setNewtonStatus("flying");
+  };
+
+  const resetNewtonGame = () => {
+    setNewtonDist(300);
+    setNewtonVel(0);
+    setNewtonForce(0);
+    setNewtonFuel(100);
+    setNewtonStatus("ready");
+    setNewtonFeedback("Mission Reset: Apply forward thrust (F > 0) to accelerate and retro thruster (F < 0) to decelerate.");
+  };
+
+  // ==========================================
+  // GAME 2: MOLECULAR LATENT HEAT ESCAPE (Q = m · Lv)
+  // ==========================================
+  const [potTemp, setPotTemp] = useState(42); // °C
+  const [evapCount, setEvapCount] = useState(0);
+  const [latentHeatJ, setLatentHeatJ] = useState(0); // Joules
+  const [evapScore, setEvapScore] = useState(0);
+  const [evapFeedback, setEvapFeedback] = useState("Click hot bouncing molecules or fan the breeze to evaporate them and cool the pot below 28°C!");
+
+  const canvasEvapRef = useRef<HTMLCanvasElement | null>(null);
+  const moleculesRef = useRef<Array<{ x: number; y: number; vx: number; vy: number; r: number; energy: number }>>([]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const mols = [];
+    for (let i = 0; i < 22; i++) {
+      mols.push({
+        x: 35 + Math.random() * 180,
+        y: 45 + Math.random() * 95,
+        vx: (Math.random() - 0.5) * 2.8,
+        vy: (Math.random() - 0.5) * 2.8,
+        r: 6,
+        energy: Math.random() > 0.6 ? 2 : 1,
+      });
+    }
+    moleculesRef.current = mols;
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasEvapRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     let animId: number;
-    let tick = 0;
 
     const render = () => {
-      tick += 0.03;
-      if (isSpinningRef.current && !isDraggingRef.current) {
-        rotRef.current.y += 0.008;
-      }
-      const rX = rotRef.current.x;
-      const rY = rotRef.current.y;
-      const zScale = zoomRef.current;
-
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const project = (p: { x: number; y: number; z: number }) => {
-        const cosY = Math.cos(rY), sinY = Math.sin(rY);
-        const x1 = p.x * cosY + p.z * sinY;
-        const z1 = -p.x * sinY + p.z * cosY;
+      // Draw clay pot beaker
+      ctx.strokeStyle = "#EA580C";
+      ctx.lineWidth = 3;
+      ctx.fillStyle = "rgba(186, 230, 253, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(35, 25);
+      ctx.bezierCurveTo(20, 85, 30, 140, 60, 150);
+      ctx.lineTo(200, 150);
+      ctx.bezierCurveTo(230, 140, 240, 85, 225, 25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-        const cosX = Math.cos(rX), sinX = Math.sin(rX);
-        const y2 = p.y * cosX - z1 * sinX;
-        const z2 = p.y * sinX + z1 * cosX;
+      // Water surface
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(32, 40);
+      ctx.lineTo(228, 40);
+      ctx.stroke();
 
-        const d = 380;
-        const scale = (d / (d + z2)) * zScale;
-        return {
-          x: canvas.width / 2 + x1 * scale,
-          y: canvas.height / 2 - y2 * scale,
-          z: z2,
-          scale: scale,
-        };
-      };
+      // Pores label
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "9px sans-serif";
+      ctx.fillText("Porous Wall", 4, 100);
 
-      const topLower = topic.toLowerCase();
+      // Render molecules
+      const speedMult = Math.max(0.4, (potTemp - 20) / 22);
+      moleculesRef.current.forEach((m) => {
+        m.x += m.vx * speedMult;
+        m.y += m.vy * speedMult;
 
-      if (topLower.includes("evaporat") || topLower.includes("matter")) {
-        // H2O Molecular Model in 3D
-        const bondLen = 65;
-        const thetaHalf = (104.5 / 2) * Math.PI / 180;
-        const oPos = { x: 0, y: 15, z: 0 };
-        const h1Pos = { x: -bondLen * Math.sin(thetaHalf), y: 15 - bondLen * Math.cos(thetaHalf), z: 0 };
-        const h2Pos = { x: bondLen * Math.sin(thetaHalf), y: 15 - bondLen * Math.cos(thetaHalf), z: 0 };
+        if (m.x < 38 || m.x > 222) m.vx *= -1;
+        if (m.y < 42 || m.y > 144) m.vy *= -1;
 
-        // Escaping Vapor Dots
-        for (let v = 0; v < 16; v++) {
-          const vx = Math.sin(tick + v) * 70;
-          const vy = -40 - ((tick * 15 + v * 12) % 110);
-          const vz = Math.cos(tick * 0.8 + v) * 70;
-          const prVap = project({ x: vx, y: vy, z: vz });
-          ctx.fillStyle = "rgba(252, 211, 77, 0.75)";
-          ctx.beginPath();
-          ctx.arc(prVap.x, prVap.y, 2.5 * prVap.scale, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Bonds
-        [h1Pos, h2Pos].forEach((h) => {
-          const prO = project(oPos);
-          const prH = project(h);
-          ctx.strokeStyle = "#94A3B8";
-          ctx.lineWidth = 6 * ((prO.scale + prH.scale) / 2);
-          ctx.beginPath();
-          ctx.moveTo(prO.x, prO.y);
-          ctx.lineTo(prH.x, prH.y);
-          ctx.stroke();
-        });
-
-        // Oxygen (Red)
-        const prO = project(oPos);
-        const rO = 32 * prO.scale;
-        const gradO = ctx.createRadialGradient(prO.x - rO * 0.3, prO.y - rO * 0.3, rO * 0.1, prO.x, prO.y, rO);
-        gradO.addColorStop(0, "#FFFFFF");
-        gradO.addColorStop(0.3, "#EF4444");
-        gradO.addColorStop(1, "#991B1B");
-        ctx.fillStyle = gradO;
+        ctx.fillStyle = m.energy === 2 ? "#F59E0B" : "#38BDF8";
         ctx.beginPath();
-        ctx.arc(prO.x, prO.y, rO, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("O", prO.x, prO.y + 4);
-
-        // Hydrogens (White/Cyan)
-        [h1Pos, h2Pos].forEach((h) => {
-          const prH = project(h);
-          const rH = 20 * prH.scale;
-          const gradH = ctx.createRadialGradient(prH.x - rH * 0.3, prH.y - rH * 0.3, rH * 0.1, prH.x, prH.y, rH);
-          gradH.addColorStop(0, "#FFFFFF");
-          gradH.addColorStop(0.3, "#BAE6FD");
-          gradH.addColorStop(1, "#0284C7");
-          ctx.fillStyle = gradH;
-          ctx.beginPath();
-          ctx.arc(prH.x, prH.y, rH, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#FFFFFF";
-          ctx.font = "bold 9px sans-serif";
-          ctx.fillText("H", prH.x, prH.y + 3);
-        });
-      } else if (topLower.includes("atom") || topLower.includes("bohr") || topLower.includes("rutherford")) {
-        // Bohr Quantized Atom
-        const prN = project({ x: 0, y: 0, z: 0 });
-        const rN = 16 * prN.scale;
-        const gradN = ctx.createRadialGradient(prN.x - rN * 0.3, prN.y - rN * 0.3, rN * 0.1, prN.x, prN.y, rN);
-        gradN.addColorStop(0, "#FFFFFF");
-        gradN.addColorStop(0.3, "#EF4444");
-        gradN.addColorStop(1, "#991B1B");
-        ctx.fillStyle = gradN;
-        ctx.beginPath();
-        ctx.arc(prN.x, prN.y, rN, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Tilted Rings
-        const shells = [
-          { r: 42, tiltX: 0, tiltY: 0, color: "rgba(56, 189, 248, 0.45)" },
-          { r: 75, tiltX: 0.9, tiltY: 0.4, color: "rgba(244, 114, 182, 0.45)" },
-          { r: 105, tiltX: -0.9, tiltY: 0.8, color: "rgba(52, 211, 153, 0.45)" },
-        ];
-        shells.forEach((s) => {
-          ctx.strokeStyle = s.color;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          for (let i = 0; i <= 36; i++) {
-            const th = (i / 36) * Math.PI * 2;
-            const x0 = s.r * Math.cos(th);
-            const y0 = s.r * Math.sin(th);
-            const y1 = y0 * Math.cos(s.tiltX);
-            const z1 = y0 * Math.sin(s.tiltX);
-            const x2 = x0 * Math.cos(s.tiltY) + z1 * Math.sin(s.tiltY);
-            const z2 = -x0 * Math.sin(s.tiltY) + z1 * Math.cos(s.tiltY);
-            const pt = project({ x: x2, y: y1, z: z2 });
-            if (i === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          }
-          ctx.stroke();
-        });
-      } else if (
-        topLower.includes("rational") ||
-        topLower.includes("irrational") ||
-        topLower.includes("linear") ||
-        topLower.includes("equation") ||
-        topLower.includes("coordinate") ||
-        topLower.includes("exponent") ||
-        topLower.includes("polynomial") ||
-        topLower.includes("factorization") ||
-        topLower.includes("number")
-      ) {
-        // 3D Cartesian Coordinate System with Axes & Vectors
-        // X-axis (Red)
-        const pX1 = project({ x: -110, y: 0, z: 0 });
-        const pX2 = project({ x: 110, y: 0, z: 0 });
-        ctx.strokeStyle = "#EF4444";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(pX1.x, pX1.y);
-        ctx.lineTo(pX2.x, pX2.y);
+        ctx.strokeStyle = m.energy === 2 ? "#FEF08A" : "#BAE6FD";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
-        ctx.fillStyle = "#EF4444";
-        ctx.font = "bold 11px sans-serif";
-        ctx.fillText("+X (Real Axis)", pX2.x + 4, pX2.y);
-
-        // Y-axis (Green)
-        const pY1 = project({ x: 0, y: -90, z: 0 });
-        const pY2 = project({ x: 0, y: 90, z: 0 });
-        ctx.strokeStyle = "#10B981";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(pY1.x, pY1.y);
-        ctx.lineTo(pY2.x, pY2.y);
-        ctx.stroke();
-        ctx.fillStyle = "#10B981";
-        ctx.fillText("+Y (Ordinate)", pY2.x, pY2.y - 8);
-
-        // Z-axis (Blue)
-        const pZ1 = project({ x: 0, y: 0, z: -110 });
-        const pZ2 = project({ x: 0, y: 0, z: 110 });
-        ctx.strokeStyle = "#3B82F6";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(pZ1.x, pZ1.y);
-        ctx.lineTo(pZ2.x, pZ2.y);
-        ctx.stroke();
-        ctx.fillStyle = "#3B82F6";
-        ctx.fillText("+Z (Depth)", pZ2.x + 4, pZ2.y);
-
-        // Grid in X-Z Plane
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
-        ctx.lineWidth = 1;
-        for (let g = -80; g <= 80; g += 40) {
-          const g1 = project({ x: g, y: 0, z: -80 });
-          const g2 = project({ x: g, y: 0, z: 80 });
-          ctx.beginPath();
-          ctx.moveTo(g1.x, g1.y);
-          ctx.lineTo(g2.x, g2.y);
-          ctx.stroke();
-
-          const g3 = project({ x: -80, y: 0, z: g });
-          const g4 = project({ x: 80, y: 0, z: g });
-          ctx.beginPath();
-          ctx.moveTo(g3.x, g3.y);
-          ctx.lineTo(g4.x, g4.y);
-          ctx.stroke();
-        }
-
-        // 3D Linear Plane Surface
-        const pl1 = project({ x: -70, y: -30, z: -70 });
-        const pl2 = project({ x: 70, y: 40, z: -70 });
-        const pl3 = project({ x: 70, y: 40, z: 70 });
-        const pl4 = project({ x: -70, y: -30, z: 70 });
-        ctx.fillStyle = "rgba(168, 85, 247, 0.25)";
-        ctx.beginPath();
-        ctx.moveTo(pl1.x, pl1.y);
-        ctx.lineTo(pl2.x, pl2.y);
-        ctx.lineTo(pl3.x, pl3.y);
-        ctx.lineTo(pl4.x, pl4.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#A855F7";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Origin Marker (0,0,0)
-        const pr0 = project({ x: 0, y: 0, z: 0 });
-        ctx.fillStyle = "#F59E0B";
-        ctx.beginPath();
-        ctx.arc(pr0.x, pr0.y, 4 * pr0.scale, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#F8FAFC";
-        ctx.font = "bold 9px sans-serif";
-        ctx.fillText("O(0,0,0)", pr0.x + 8, pr0.y + 4);
-      } else {
-        // Newton 2nd Law (Incline Plane, Block, Vectors)
-        const rad = (25 * Math.PI) / 180;
-        const rampLen = 130;
-        const rH = rampLen * Math.sin(rad);
-        const rB = rampLen * Math.cos(rad);
-
-        // Ground grid
-        for (let gx = -80; gx <= 80; gx += 40) {
-          const pt1 = project({ x: gx, y: -35, z: -60 });
-          const pt2 = project({ x: gx, y: -35, z: 60 });
-          ctx.strokeStyle = "#1E293B";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(pt1.x, pt1.y);
-          ctx.lineTo(pt2.x, pt2.y);
-          ctx.stroke();
-        }
-
-        // Ramp surface
-        const p1 = project({ x: -rB / 2, y: -35, z: -35 });
-        const p2 = project({ x: rB / 2, y: -35 + rH, z: -35 });
-        const p3 = project({ x: rB / 2, y: -35 + rH, z: 35 });
-        const p4 = project({ x: -rB / 2, y: -35, z: 35 });
-
-        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.lineTo(p3.x, p3.y);
-        ctx.lineTo(p4.x, p4.y);
-        ctx.closePath();
-        ctx.fill();
-
-        // Cart
-        const cartPt = project({ x: 0, y: -35 + rH / 2 + 10, z: 0 });
-        const bSize = 22 * cartPt.scale;
-        ctx.fillStyle = "#2563EB";
-        ctx.strokeStyle = "#60A5FA";
-        ctx.lineWidth = 2;
-        ctx.fillRect(cartPt.x - bSize / 2, cartPt.y - bSize / 2, bSize, bSize);
-        ctx.strokeRect(cartPt.x - bSize / 2, cartPt.y - bSize / 2, bSize, bSize);
-
-        // Applied Force Arrow (Amber)
-        const fEnd = project({ x: 45 * Math.cos(rad), y: -35 + rH / 2 + 10 + 45 * Math.sin(rad), z: 0 });
-        ctx.strokeStyle = "#F59E0B";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cartPt.x, cartPt.y);
-        ctx.lineTo(fEnd.x, fEnd.y);
-        ctx.stroke();
-      }
+      });
 
       animId = requestAnimationFrame(render);
     };
 
     render();
     return () => cancelAnimationFrame(animId);
-  }, [topic]);
+  }, [potTemp]);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    isDraggingRef.current = true;
-    lastMouseRef.current = { x: e.clientX, y: e.clientY };
+  const triggerEvaporation = (bonusCount = 1) => {
+    if (potTemp <= 24) return;
+    const nextTemp = Math.max(24, +(potTemp - 0.7 * bonusCount).toFixed(1));
+    setPotTemp(nextTemp);
+    setEvapCount((c) => c + bonusCount);
+    setLatentHeatJ((j) => j + 2260 * bonusCount);
+    setEvapScore((s) => s + 25 * bonusCount);
+
+    if (nextTemp <= 28) {
+      setEvapFeedback(`🎉 NATURAL COOLING SUCCESS! Pot cooled to ${nextTemp}°C! Latent Heat Q = m · Lv removed from the water!`);
+    } else {
+      setEvapFeedback(`💨 Evaporated ${bonusCount} high-KE molecule(s)! Drew ${2260 * bonusCount} J latent heat. Pot cooled to ${nextTemp}°C.`);
+    }
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDraggingRef.current) return;
-    const dx = e.clientX - lastMouseRef.current.x;
-    const dy = e.clientY - lastMouseRef.current.y;
-    lastMouseRef.current = { x: e.clientX, y: e.clientY };
-    rotRef.current.y += dx * 0.012;
-    rotRef.current.x = Math.max(-1.3, Math.min(1.3, rotRef.current.x + dy * 0.012));
+  const resetEvapGame = () => {
+    setPotTemp(42);
+    setEvapCount(0);
+    setLatentHeatJ(0);
+    setEvapFeedback("Game Reset: Evaporate high-kinetic energy water molecules to cool the pot down to 28°C!");
   };
 
-  const handleMouseUp = () => {
-    isDraggingRef.current = false;
+  // ==========================================
+  // GAME 3: BOHR ATOMIC SHELL BUILDER (2n²)
+  // ==========================================
+  const ELEMENTS = [
+    { name: "Carbon (C)", Z: 6, k: 2, l: 4, m: 0, desc: "Valence 4 • Forms 4 covalent bonds" },
+    { name: "Nitrogen (N)", Z: 7, k: 2, l: 5, m: 0, desc: "Valence 3 • Diatomic gas (N₂)" },
+    { name: "Oxygen (O)", Z: 8, k: 2, l: 6, m: 0, desc: "Valence 2 • Essential for combustion & respiration" },
+    { name: "Neon (Ne)", Z: 10, k: 2, l: 8, m: 0, desc: "Valence 0 • Completely stable inert octet!" },
+    { name: "Sodium (Na)", Z: 11, k: 2, l: 8, m: 1, desc: "Valence 1 • Readily loses 1e⁻ to form Na⁺" },
+  ];
+
+  const [elIdx, setElIdx] = useState(0);
+  const activeEl = ELEMENTS[elIdx];
+  const [userK, setUserK] = useState(0);
+  const [userL, setUserL] = useState(0);
+  const [userM, setUserM] = useState(0);
+  const [bohrScore, setBohrScore] = useState(0);
+  const [bohrFeedback, setBohrFeedback] = useState("Target: Add electrons to fill K-Shell (max 2), L-Shell (max 8), and M-Shell (max 18) following the 2n² rule!");
+
+  const totalUserElectrons = userK + userL + userM;
+
+  const addElectron = () => {
+    if (userK < 2) {
+      setUserK((k) => k + 1);
+      setBohrFeedback("Added e⁻ to K-Shell (n=1, capacity: 2).");
+    } else if (userL < 8) {
+      setUserL((l) => l + 1);
+      setBohrFeedback("K-Shell full! Added e⁻ to L-Shell (n=2, capacity: 8).");
+    } else if (userM < 18) {
+      setUserM((m) => m + 1);
+      setBohrFeedback("L-Shell full! Added e⁻ to M-Shell (n=3, capacity: 18).");
+    } else {
+      setBohrFeedback("All available shell capacities full!");
+    }
+  };
+
+  const removeElectron = () => {
+    if (userM > 0) {
+      setUserM((m) => m - 1);
+    } else if (userL > 0) {
+      setUserL((l) => l - 1);
+    } else if (userK > 0) {
+      setUserK((k) => k - 1);
+    }
+  };
+
+  const autoBuildElement = () => {
+    setUserK(activeEl.k);
+    setUserL(activeEl.l);
+    setUserM(activeEl.m);
+    setBohrScore((s) => s + 50);
+    setBohrFeedback(`🎉 Correct neutral atom built for ${activeEl.name}! Configuration: (${activeEl.k}, ${activeEl.l}${activeEl.m > 0 ? `, ${activeEl.m}` : ""}).`);
+  };
+
+  const isBohrCorrect = userK === activeEl.k && userL === activeEl.l && userM === activeEl.m;
+
+  // ==========================================
+  // GAME 4: RATIONAL VS IRRATIONAL SPEED SORT
+  // ==========================================
+  const MATH_ITEMS = [
+    { num: "√2", type: "irrational", exp: "Non-terminating, non-recurring decimal (1.41421356...)" },
+    { num: "3/5", type: "rational", exp: "Expressed in p/q form (p=3, q=5, q≠0) = 0.6" },
+    { num: "0.333...", type: "rational", exp: "Recurring decimal can be converted to 1/3 (p/q form)" },
+    { num: "π", type: "irrational", exp: "Circumference / Diameter = 3.14159... transcendental irrational" },
+    { num: "√16", type: "rational", exp: "Perfect square √16 = 4 = 4/1, integer rational" },
+    { num: "-0.75", type: "rational", exp: "Terminating decimal = -3/4 (p/q form)" },
+    { num: "√7", type: "irrational", exp: "Square root of non-perfect square is always irrational" },
+    { num: "0", type: "rational", exp: "Zero can be written as 0/1 (p=0, q=1, q≠0), rational!" },
+    { num: "22/7", type: "rational", exp: "Explicit fraction p=22, q=7 (rational approximation of π)" },
+    { num: "√3 + 2", type: "irrational", exp: "Sum of rational and irrational is always irrational" },
+  ];
+
+  const [mathIdx, setMathIdx] = useState(0);
+  const currentMathItem = MATH_ITEMS[mathIdx];
+  const [mathScore, setMathScore] = useState(0);
+  const [mathStreak, setMathStreak] = useState(0);
+  const [mathResult, setMathResult] = useState<{ isCorrect: boolean; exp: string } | null>(null);
+
+  const handleMathSort = (selectedType: "rational" | "irrational") => {
+    const isCorrect = selectedType === currentMathItem.type;
+    if (isCorrect) {
+      setMathScore((s) => s + 20 * (mathStreak + 1));
+      setMathStreak((st) => st + 1);
+      setMathResult({ isCorrect: true, exp: `✓ Correct! ${currentMathItem.num} is ${currentMathItem.type.toUpperCase()}: ${currentMathItem.exp}` });
+    } else {
+      setMathStreak(0);
+      setMathResult({ isCorrect: false, exp: `✗ Incorrect! ${currentMathItem.num} is actually ${currentMathItem.type.toUpperCase()}: ${currentMathItem.exp}` });
+    }
+  };
+
+  const nextMathItem = () => {
+    setMathResult(null);
+    setMathIdx((i) => (i + 1) % MATH_ITEMS.length);
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-xs">
-        <div className="flex items-center space-x-2">
-          <span className="font-bold text-sky-400">🌐 3D Spatial Interactive Explorer</span>
-          <span className="text-[10px] bg-slate-800 text-emerald-400 px-2 py-0.5 rounded-full font-mono border border-emerald-800/50">
-            Client WebGL 3D
+    <div className="space-y-3 bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-slate-100">
+      {/* Game Selector Bar & Score */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            onClick={() => setActiveGame("newton_dock")}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              activeGame === "newton_dock" ? "bg-sky-600 text-white shadow" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            🚀 Newton Docking (F = ma)
+          </button>
+          <button
+            onClick={() => setActiveGame("latent_heat")}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              activeGame === "latent_heat" ? "bg-amber-600 text-white shadow" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            💨 Latent Heat Escape (Lv)
+          </button>
+          <button
+            onClick={() => setActiveGame("bohr_atom")}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              activeGame === "bohr_atom" ? "bg-indigo-600 text-white shadow" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            ⚛️ Bohr Atom Builder (2n²)
+          </button>
+          <button
+            onClick={() => setActiveGame("rational_sort")}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              activeGame === "rational_sort" ? "bg-emerald-600 text-white shadow" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            🔢 Rational Speed Sort (ℚ)
+          </button>
+        </div>
+
+        <div className="flex items-center space-x-2 text-xs font-mono">
+          <span className="text-slate-400">ARCADE SCORE:</span>
+          <span className="text-amber-400 font-black">
+            {activeGame === "newton_dock"
+              ? newtonScore
+              : activeGame === "latent_heat"
+              ? evapScore
+              : activeGame === "bohr_atom"
+              ? bohrScore
+              : mathScore} PTS
           </span>
         </div>
-        <div className="flex items-center space-x-1.5">
-          <button
-            onClick={() => setIsSpinning(!isSpinning)}
-            className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-[11px] transition shadow"
-          >
-            {isSpinning ? "⏸ Pause Spin" : "▶ Auto-Spin"}
-          </button>
-          <button
-            onClick={() => setZoom((z) => Math.min(2.0, z * 1.15))}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-[11px] border border-slate-700"
-          >
-            🔍 +
-          </button>
-          <button
-            onClick={() => setZoom((z) => Math.max(0.5, z * 0.85))}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-[11px] border border-slate-700"
-          >
-            🔍 -
-          </button>
-          <button
-            onClick={() => {
-              rotRef.current = { x: 0.35, y: -0.55 };
-              setZoom(1.0);
-            }}
-            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-[11px] border border-slate-700"
-          >
-            ↺ Reset
-          </button>
-        </div>
       </div>
 
-      <div
-        className="relative h-60 bg-gradient-to-b from-slate-900 to-slate-950 rounded-xl border border-slate-800 overflow-hidden cursor-grab active:cursor-grabbing select-none"
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
-      >
-        <canvas ref={canvasRef} width={580} height={240} className="w-full h-full block" />
-        <div className="absolute bottom-2 left-3 text-[10px] text-slate-500 pointer-events-none">
-          🖱️ Click & drag anywhere to rotate 3D view • Scroll to zoom
-        </div>
-      </div>
+      {/* GAME 1: NEWTON DOCKING VIEW */}
+      {activeGame === "newton_dock" && (
+        <div className="space-y-3">
+          {/* Status Metrics */}
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">DISTANCE TO DOCK</span>
+              <strong className="text-base text-sky-400 font-mono">{newtonDist.toFixed(1)} m</strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">VELOCITY (v)</span>
+              <strong
+                className={`text-base font-mono ${
+                  newtonVel >= 15 && newtonVel <= 45
+                    ? "text-emerald-400"
+                    : newtonVel > 45
+                    ? "text-red-400"
+                    : "text-amber-400"
+                }`}
+              >
+                {newtonVel.toFixed(1)} m/s
+              </strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">ACCELERATION (a=F/m)</span>
+              <strong className="text-base text-indigo-400 font-mono">
+                {(newtonForce / newtonMass).toFixed(2)} m/s²
+              </strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">MASS (m)</span>
+              <strong className="text-base text-amber-300 font-mono">{newtonMass} kg</strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">THRUSTER FUEL</span>
+              <strong className="text-base text-teal-400 font-mono">{newtonFuel}%</strong>
+            </div>
+          </div>
 
-      <div className="flex justify-between items-center text-[11px] text-slate-400 px-1">
-        <span>🌐 <strong>3D Spatial Visualizer</strong> • Client-side 3D model engine</span>
-        <a
-          href="https://www.geogebra.org/3d"
-          target="_blank"
-          rel="noreferrer"
-          className="text-sky-400 hover:text-sky-300 flex items-center space-x-1 font-semibold"
-        >
-          <span>Open External GeoGebra / MolView in New Tab</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
+          {/* Graphical Space Dock Track */}
+          <div className="relative h-28 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 rounded-xl border border-slate-800 overflow-hidden px-4 flex items-center">
+            {/* Safe Dock target */}
+            <div className="absolute right-3 top-3 bottom-3 w-16 border-2 border-dashed border-emerald-400 bg-emerald-500/10 rounded-lg flex flex-col items-center justify-center text-[10px] text-emerald-300 font-bold">
+              <span>TARGET</span>
+              <span className="text-[9px]">15-45 m/s</span>
+            </div>
+
+            {/* Moving Craft */}
+            <div
+              className="absolute transition-all duration-100 flex items-center space-x-1"
+              style={{
+                left: `${Math.max(10, Math.min(84, ((300 - newtonDist) / 300) * 82))}%`,
+              }}
+            >
+              <div className="px-2.5 py-1.5 bg-sky-600 border border-sky-300 rounded-lg shadow-lg flex items-center space-x-1 text-xs font-bold text-white">
+                <Atom className="w-3.5 h-3.5 animate-spin" />
+                <span>Rover ({newtonMass}kg)</span>
+              </div>
+              {newtonForce > 0 && <span className="text-amber-400 font-mono text-xs animate-pulse">🔥</span>}
+              {newtonForce < 0 && <span className="text-cyan-400 font-mono text-xs animate-pulse">🛑</span>}
+            </div>
+
+            <div className="absolute bottom-2 left-4 text-[10px] text-slate-500 font-mono">
+              Green Safe Speed: 15–45 m/s • Current: {newtonVel.toFixed(1)} m/s
+            </div>
+          </div>
+
+          {/* Feedback Bar */}
+          <div className="p-2.5 bg-slate-900 rounded-xl border border-slate-800 text-xs font-medium text-sky-200">
+            {newtonFeedback}
+          </div>
+
+          {/* Action Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center space-x-2">
+              <span className="text-xs text-slate-400">Mass:</span>
+              <input
+                type="range"
+                min="2"
+                max="20"
+                value={newtonMass}
+                disabled={newtonStatus === "flying"}
+                onChange={(e) => setNewtonMass(Number(e.target.value))}
+                className="w-24 accent-sky-400"
+              />
+              <span className="text-xs font-mono text-sky-300">{newtonMass} kg</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => applyNewtonThrust(45)}
+                disabled={newtonFuel <= 0 || newtonDist <= 0}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-lg font-bold text-xs flex items-center space-x-1 shadow"
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>🔥 Fire Forward (+45N)</span>
+              </button>
+              <button
+                onClick={() => applyNewtonThrust(-45)}
+                disabled={newtonFuel <= 0 || newtonDist <= 0}
+                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white rounded-lg font-bold text-xs flex items-center space-x-1 shadow"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>🛑 Retro Brake (-45N)</span>
+              </button>
+              <button
+                onClick={resetNewtonGame}
+                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-xs flex items-center space-x-1"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GAME 2: LATENT HEAT ESCAPE VIEW */}
+      {activeGame === "latent_heat" && (
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">WATER TEMPERATURE</span>
+              <strong
+                className={`text-base font-mono ${
+                  potTemp <= 28 ? "text-emerald-400" : potTemp > 35 ? "text-red-400" : "text-amber-400"
+                }`}
+              >
+                {potTemp.toFixed(1)} °C
+              </strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">MOLECULES VAPORIZED</span>
+              <strong className="text-base text-sky-400 font-mono">{evapCount}</strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">LATENT HEAT REMOVED (Q)</span>
+              <strong className="text-base text-amber-300 font-mono">{latentHeatJ} J</strong>
+            </div>
+            <div className="bg-slate-900 p-2 rounded-xl border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">TARGET</span>
+              <strong className="text-base text-teal-400 font-mono">≤ 28.0 °C</strong>
+            </div>
+          </div>
+
+          <div className="relative h-44 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden">
+            <canvas ref={canvasEvapRef} width={260} height={170} className="block" />
+            <div className="absolute right-3 top-3 max-w-[140px] text-[10px] text-slate-400 leading-snug space-y-1">
+              <div>🟡 <strong>Amber</strong> = High Kinetic Energy</div>
+              <div>🔵 <strong>Blue</strong> = Normal KE</div>
+              <div className="text-emerald-300">Each vapor molecule carries away Lv = 2260 J/g</div>
+            </div>
+          </div>
+
+          <div className="p-2.5 bg-slate-900 rounded-xl border border-slate-800 text-xs font-medium text-amber-200">
+            {evapFeedback}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-slate-400">Evaporation Controls:</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => triggerEvaporation(1)}
+                disabled={potTemp <= 24}
+                className="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white rounded-lg font-bold text-xs flex items-center space-x-1 shadow"
+              >
+                <span>⚡ Evaporate 1 Molecule</span>
+              </button>
+              <button
+                onClick={() => triggerEvaporation(3)}
+                disabled={potTemp <= 24}
+                className="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white rounded-lg font-bold text-xs flex items-center space-x-1 shadow"
+              >
+                <Wind className="w-3.5 h-3.5" />
+                <span>💨 Wind Breeze (+3 Evap)</span>
+              </button>
+              <button
+                onClick={resetEvapGame}
+                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-xs flex items-center space-x-1"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset (42°C)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GAME 3: BOHR ATOM BUILDER VIEW */}
+      {activeGame === "bohr_atom" && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center space-x-2">
+              <span className="text-xs text-slate-400 font-bold">Element:</span>
+              <select
+                value={elIdx}
+                onChange={(e) => {
+                  setElIdx(Number(e.target.value));
+                  setUserK(0);
+                  setUserL(0);
+                  setUserM(0);
+                  setBohrFeedback(`Selected ${ELEMENTS[Number(e.target.value)].name}. Fill the shells!`);
+                }}
+                className="px-2.5 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs font-bold text-sky-300"
+              >
+                {ELEMENTS.map((el, i) => (
+                  <option key={i} value={i}>
+                    {el.name} (Z = {el.Z})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center space-x-2 text-xs">
+              <span className="text-slate-400">Total Electrons:</span>
+              <strong className={`font-mono ${totalUserElectrons === activeEl.Z ? "text-emerald-400" : "text-amber-400"}`}>
+                {totalUserElectrons} / {activeEl.Z}
+              </strong>
+            </div>
+          </div>
+
+          {/* SVG Orbit Visualizer */}
+          <div className="relative h-44 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 300 170" className="w-full max-h-40 block">
+              {/* Nucleus */}
+              <circle cx="150" cy="85" r="16" fill="#DC2626" stroke="#FCA5A5" strokeWidth="2" />
+              <text x="150" y="89" fontSize="10" fontWeight="bold" fill="#FFFFFF" textAnchor="middle">
+                Z={activeEl.Z}
+              </text>
+
+              {/* K Shell (n=1) */}
+              <circle cx="150" cy="85" r="36" fill="none" stroke="#38BDF8" strokeWidth="1.5" strokeDasharray="3,3" />
+              <text x="150" y="44" fontSize="8" fill="#38BDF8" textAnchor="middle">
+                K (max 2)
+              </text>
+              {Array.from({ length: userK }).map((_, i) => {
+                const angle = (i / 2) * Math.PI * 2;
+                const cx = 150 + 36 * Math.cos(angle);
+                const cy = 85 + 36 * Math.sin(angle);
+                return <circle key={`k-${i}`} cx={cx} cy={cy} r="4" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1" />;
+              })}
+
+              {/* L Shell (n=2) */}
+              <circle cx="150" cy="85" r="58" fill="none" stroke="#A855F7" strokeWidth="1.5" strokeDasharray="3,3" />
+              <text x="150" y="23" fontSize="8" fill="#A855F7" textAnchor="middle">
+                L (max 8)
+              </text>
+              {Array.from({ length: userL }).map((_, i) => {
+                const angle = (i / 8) * Math.PI * 2;
+                const cx = 150 + 58 * Math.cos(angle);
+                const cy = 85 + 58 * Math.sin(angle);
+                return <circle key={`l-${i}`} cx={cx} cy={cy} r="4" fill="#A855F7" stroke="#FFFFFF" strokeWidth="1" />;
+              })}
+
+              {/* M Shell (n=3) */}
+              {activeEl.m > 0 && (
+                <>
+                  <circle cx="150" cy="85" r="76" fill="none" stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="3,3" />
+                  {Array.from({ length: userM }).map((_, i) => {
+                    const angle = (i / 18) * Math.PI * 2;
+                    const cx = 150 + 76 * Math.cos(angle);
+                    const cy = 85 + 76 * Math.sin(angle);
+                    return <circle key={`m-${i}`} cx={cx} cy={cy} r="4" fill="#F59E0B" stroke="#FFFFFF" strokeWidth="1" />;
+                  })}
+                </>
+              )}
+            </svg>
+
+            {isBohrCorrect && (
+              <div className="absolute top-2 right-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                ✓ Neutral Atom Validated!
+              </div>
+            )}
+          </div>
+
+          <div className="p-2.5 bg-slate-900 rounded-xl border border-slate-800 text-xs font-medium text-indigo-200">
+            {bohrFeedback}
+          </div>
+
+          {/* Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center space-x-1.5 text-xs">
+              <span className="text-slate-400 font-mono">
+                K: {userK}/2 • L: {userL}/8 • M: {userM}/18
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={addElectron}
+                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold text-xs"
+              >
+                + Add Electron
+              </button>
+              <button
+                onClick={removeElectron}
+                disabled={totalUserElectrons === 0}
+                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 rounded-lg font-bold text-xs"
+              >
+                - Remove
+              </button>
+              <button
+                onClick={autoBuildElement}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold text-xs shadow"
+              >
+                Auto-Build Atom
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GAME 4: RATIONAL VS IRRATIONAL SPEED SORT VIEW */}
+      {activeGame === "rational_sort" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-400">
+              QUESTION {mathIdx + 1} OF {MATH_ITEMS.length}:
+            </span>
+            <div className="flex items-center space-x-2">
+              <span className="text-amber-400 font-mono font-bold">STREAK: {mathStreak}x</span>
+            </div>
+          </div>
+
+          {/* Big Number Card */}
+          <div className="p-6 bg-gradient-to-b from-slate-900 to-slate-950 rounded-2xl border border-slate-800 flex flex-col items-center justify-center space-y-2">
+            <span className="text-xs uppercase tracking-wider text-slate-400 font-bold">Classify Number</span>
+            <div className="text-4xl font-black font-mono text-amber-400 py-1">{currentMathItem.num}</div>
+            <span className="text-[11px] text-slate-500">Is this number Rational (p/q) or Irrational?</span>
+          </div>
+
+          {/* Feedback & Explanation */}
+          {mathResult && (
+            <div
+              className={`p-3 rounded-xl border text-xs font-semibold ${
+                mathResult.isCorrect
+                  ? "bg-emerald-950/50 border-emerald-600 text-emerald-200"
+                  : "bg-rose-950/50 border-rose-600 text-rose-200"
+              }`}
+            >
+              {mathResult.exp}
+            </div>
+          )}
+
+          {/* Buttons */}
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <button
+              onClick={() => handleMathSort("rational")}
+              disabled={mathResult !== null}
+              className="p-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs flex flex-col items-center justify-center shadow transition"
+            >
+              <span className="text-sm">ℚ RATIONAL</span>
+              <span className="text-[10px] text-blue-200 font-normal">p/q form, q ≠ 0</span>
+            </button>
+            <button
+              onClick={() => handleMathSort("irrational")}
+              disabled={mathResult !== null}
+              className="p-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs flex flex-col items-center justify-center shadow transition"
+            >
+              <span className="text-sm">ℚ&apos; IRRATIONAL</span>
+              <span className="text-[10px] text-purple-200 font-normal">Non-terminating &amp; Non-repeating</span>
+            </button>
+          </div>
+
+          {mathResult && (
+            <div className="flex justify-end pt-1">
+              <button
+                onClick={nextMathItem}
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs shadow flex items-center space-x-1"
+              >
+                <span>Next Number</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Footer / Pedagogical Note */}
+      <div className="flex justify-between items-center text-[11px] text-slate-400 pt-1 border-t border-slate-900 px-1">
+        <span>🕹️ <strong>Interactive Concept Game Suite</strong> • Curriculum-aligned gamified mastery</span>
+        <span className="text-emerald-400 font-mono">100% Client-Side Physics &amp; Math</span>
       </div>
     </div>
   );
@@ -468,7 +808,7 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   // Interactive Visualizer Mode (5 Sources)
-  const [selectedVisualMode, setSelectedVisualMode] = useState<"canvas_sim" | "workflow" | "phet" | "explorer3d" | "diagram">("canvas_sim");
+  const [selectedVisualMode, setSelectedVisualMode] = useState<"canvas_sim" | "workflow" | "phet" | "concept_game" | "diagram">("canvas_sim");
   const [simForce, setSimForce] = useState<number>(40);
   const [simMass, setSimMass] = useState<number>(5);
 
@@ -1201,14 +1541,14 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                     <span>🔬 3. PhET Sim</span>
                   </button>
                   <button
-                    onClick={() => setSelectedVisualMode("explorer3d")}
+                    onClick={() => setSelectedVisualMode("concept_game")}
                     className={`py-2 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1 ${
-                      selectedVisualMode === "explorer3d"
+                      selectedVisualMode === "concept_game"
                         ? "bg-sky-600 text-white shadow"
                         : "text-slate-400 hover:text-slate-200"
                     }`}
                   >
-                    <span>🌐 4. 3D Model</span>
+                    <span>🕹️ 4. Concept Game</span>
                   </button>
                   <button
                     onClick={() => setSelectedVisualMode("diagram")}
@@ -1344,8 +1684,8 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                     </div>
                   )}
 
-                  {selectedVisualMode === "explorer3d" && (
-                    <Interactive3DViewer topic={activeConceptToDisplay.name} />
+                  {selectedVisualMode === "concept_game" && (
+                    <InteractiveConceptGame topic={activeConceptToDisplay.name} subject={selectedSubject.name} />
                   )}
 
                   {selectedVisualMode === "diagram" && (

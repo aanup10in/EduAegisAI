@@ -453,8 +453,8 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
               <Award className="w-4 h-4" />
               <span>National & Worldwide Competitions</span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-white">
-              Upcoming Subject-Wise Competitive Examinations
+            <h2 className="text-xl md:text-2xl font-black text-white" style={{ color: "#FFFFFF" }}>
+              Upcoming Subject-Wise Competitive Examinations (Nationwide &amp; Worldwide)
             </h2>
             <p className="text-xs md:text-sm text-indigo-200 max-w-2xl">
               Authentic Olympiads and prestigious competitions for{" "}
@@ -588,29 +588,29 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
               </div>
 
               {/* PROMINENT EXAM DATE BANNER */}
-              <div className="p-3.5 rounded-xl bg-gradient-to-r from-amber-50 via-amber-100/50 to-orange-50 border-2 border-amber-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="p-3.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 border-2 border-amber-400 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black text-lg shrink-0 shadow">
-                    <Calendar className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shrink-0 shadow">
+                    <Calendar className="w-5 h-5 text-slate-950" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 block">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
                       Confirmed Exam Date / Testing Window
                     </span>
-                    <span className="text-sm md:text-base font-black text-amber-950">
+                    <span className="text-sm md:text-base font-black text-white" style={{ color: "#FFFFFF" }}>
                       {exam.examDateDisplay}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-amber-950">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-200">
                   <div className="flex items-center space-x-1">
-                    <Clock className="w-3.5 h-3.5 text-amber-700" />
-                    <span><strong>Timing:</strong> {exam.examTiming}</span>
+                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                    <span><strong className="text-amber-300">Timing:</strong> {exam.examTiming}</span>
                   </div>
                   <div className="flex items-center space-x-1">
-                    <Tag className="w-3.5 h-3.5 text-amber-700" />
-                    <span><strong>Registration:</strong> {exam.registrationWindow}</span>
+                    <Tag className="w-3.5 h-3.5 text-amber-400" />
+                    <span><strong className="text-amber-300">Registration:</strong> {exam.registrationWindow}</span>
                   </div>
                 </div>
               </div>
