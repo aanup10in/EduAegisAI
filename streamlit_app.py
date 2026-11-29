@@ -11,7 +11,7 @@ import os
 import json
 import time
 import base64
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
@@ -4912,11 +4912,11 @@ if tab_references is not None:
             st.markdown(banner_comp_html, unsafe_allow_html=True)
 
         # Real-Time Internet Sync Status Bar & Live Checking
-        today_dt = datetime.date.today()
+        today_dt = date.today()
         today_str = today_dt.strftime("%B %d, %Y")
 
         if "exams_synced_at" not in st.session_state:
-            st.session_state["exams_synced_at"] = datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST")
+            st.session_state["exams_synced_at"] = datetime.now().strftime("%d %b %Y, %I:%M %p IST")
 
         sync_ribbon_html = f"""<div style="background: rgba(6, 78, 59, 0.12); border: 1.5px solid #059669; border-radius: 12px; padding: 12px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 10px;">
@@ -4942,7 +4942,7 @@ if tab_references is not None:
         col_sync_btn, _ = st.columns([1.6, 4.4])
         with col_sync_btn:
             if st.button("🔄 Refresh Live from Internet", key="btn_manual_sync_exams", use_container_width=True):
-                st.session_state["exams_synced_at"] = datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST")
+                st.session_state["exams_synced_at"] = datetime.now().strftime("%d %b %Y, %I:%M %p IST")
                 st.toast("✅ Re-synced schedules from official academic portals!")
                 st.rerun()
 
