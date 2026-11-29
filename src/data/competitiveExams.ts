@@ -12,7 +12,7 @@ export interface RawExamDefinition {
   name: string;
   shortName: string;
   scope: "Nationwide (India)" | "Worldwide (Global)";
-  subject: "Physics" | "Chemistry" | "Mathematics";
+  subject: "Physics" | "Chemistry" | "Biology" | "Mathematics";
   secondarySubjects?: string[];
   conductingBody: string;
   classes: number[];
@@ -36,7 +36,7 @@ export interface CompetitiveExam {
   name: string;
   shortName: string;
   scope: "Nationwide (India)" | "Worldwide (Global)";
-  subject: "Physics" | "Chemistry" | "Mathematics";
+  subject: "Physics" | "Chemistry" | "Biology" | "Mathematics";
   secondarySubjects?: string[];
   conductingBody: string;
   classes: number[];
@@ -71,7 +71,7 @@ export const RAW_EXAMS: RawExamDefinition[] = [
     shortName: "SOF NSO (Level 1 & 2)",
     scope: "Worldwide (Global)",
     subject: "Physics",
-    secondarySubjects: ["Chemistry", "Integrated Science"],
+    secondarySubjects: ["Chemistry", "Biology", "Integrated Science"],
     conductingBody: "Science Olympiad Foundation (SOF) — Operating across 30+ Countries",
     classes: [8, 9, 10],
     ageLimit: "Regular enrolled school students in Classes 1–12",
@@ -372,6 +372,33 @@ export const RAW_EXAMS: RawExamDefinition[] = [
     importance: "Govt of India Recognized Talent Search",
     badgeColor: "#92400E",
     badgeBg: "#FEF3C7",
+  },
+  // 11. TERI GREEN Olympiad
+  {
+    id: "teri_green_olympiad",
+    name: "TERI GREEN Olympiad (Environment, Life Sciences & Biodiversity)",
+    shortName: "TERI Green Olympiad",
+    scope: "Worldwide (Global)",
+    subject: "Biology",
+    secondarySubjects: ["Environmental Sciences", "Integrated Science"],
+    conductingBody: "The Energy and Resources Institute (TERI) & Ministry of Environment",
+    classes: [8, 9, 10],
+    ageLimit: "Enrolled students in secondary grades (Classes 8–10)",
+    milestones: [
+      { label: "Slot 1 (Schools)", month: 10, day: 16, timing: "10:00 AM – 11:00 AM IST" },
+      { label: "Slot 2 (Individual / Overseas)", month: 11, day: 20, timing: "2:00 PM – 3:00 PM IST" }
+    ],
+    registrationWindowTemplate: "July 15 – September 15",
+    mode: "Online Computer-Based Assessment / School Center",
+    fee: "₹200 per student",
+    pattern: "50 Multiple-Choice Questions (60 Minutes). No negative marking. Tests Cell Biology, Ecology, Resource Management, and Life Processes.",
+    syllabus: "Cellular Biology, Plant Tissues, Sustainable Agriculture, Biosphere Reserves, and Global Biodiversity conventions.",
+    stageInfo: "National & International ranking certificates with medals for top 1% meritorious scholars worldwide.",
+    officialUrl: "https://www.teriin.org/olympiad/",
+    portalLabel: "Official TERI Green Olympiad Portal",
+    importance: "Ministry of Education & UNESCO Endorsed",
+    badgeColor: "#065F46",
+    badgeBg: "#D1FAE5"
   },
 ];
 

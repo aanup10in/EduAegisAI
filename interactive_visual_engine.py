@@ -126,6 +126,12 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         "gravitation", "floatation", "work", "energy", "power", "sound", "wave", "force", "motion", "velocity", "acceleration"
     ])
 
+    is_bio = ("bio" in subj_clean) or any(k in top_clean for k in [
+        "cell", "tissue", "photosynthesis", "respiration", "dna", "heredity", "nephron", 
+        "circulation", "microorganism", "crop", "living organism", "life process", "mitochondria", 
+        "chloroplast", "xylem", "phloem", "mendel", "chromosome", "osmosis", "turgor"
+    ])
+
     # 1. NEWTON'S LAWS & FORCES (PHYSICS)
     if (is_phys and not ("chem" in subj_clean or "math" in subj_clean)) or any(k in top_clean for k in ["newton", "momentum", "f = ma", "f=ma", "inertia", "gravitation", "floatation", "work", "energy", "power", "sound", "force", "motion"]):
         simulation_html = """
@@ -1768,6 +1774,544 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         </svg>
         """
         diagram_svg_html = wrap_svg_diagram(diagram_svg, "Real Number System & Decimal Expansions")
+
+
+    # 5. BIOLOGY: CELL BIOLOGY, LIFE PROCESSES, OSMOSIS & GENETICS
+    elif is_bio:
+        simulation_html = """
+        <div style="background: #064E3B; border-radius: 14px; padding: 16px; color: #F8FAFC; font-family: system-ui, sans-serif;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #047857; padding-bottom: 8px; margin-bottom: 12px;">
+                <span style="font-weight: 800; font-size: 13.5px; color: #6EE7B7;">🔬 Interactive Lab: Cell Osmosis & Turgor Pressure Simulator</span>
+                <span style="background: #022C22; border: 1px solid #059669; padding: 2px 8px; border-radius: 999px; font-size: 11px; color: #A7F3D0;">Cellular Biophysics</span>
+            </div>
+            
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;">
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 11.5px; color: #D1FAE5; font-weight: 700;">External Solution Tonicity: <span id="val-tonicity" style="color: #FBBF24; font-weight: 800;">Hypotonic (Pure Water)</span></label>
+                    <input type="range" id="slider-tonicity" min="0" max="100" value="15" oninput="updateOsmosis()" style="width: 100%; accent-color: #10B981;">
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <label style="font-size: 11.5px; color: #D1FAE5; font-weight: 700;">Cell Model Type:</label>
+                    <select id="select-celltype" onchange="updateOsmosis()" style="width: 100%; background: #022C22; color: #6EE7B7; border: 1px solid #059669; border-radius: 6px; padding: 4px 8px; font-weight: 700; font-size: 11.5px;">
+                        <option value="plant">Plant Cell (Rigid Cellulose Wall)</option>
+                        <option value="animal">Animal Red Blood Cell (Flexible Plasma Membrane)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Canvas Viewport -->
+            <canvas id="osmosisCanvas" width="580" height="170" style="background: #022C22; border-radius: 10px; border: 1px solid #047857; width: 100%; display: block;"></canvas>
+
+            <!-- Live Calculated Readouts -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px;">
+                <div style="background: #022C22; padding: 8px 10px; border-radius: 8px; border-left: 3px solid #34D399;">
+                    <div style="font-size: 10px; color: #9AE6B4;">NET WATER FLUX (ΔΨ)</div>
+                    <div id="disp-flux" style="font-size: 13.5px; font-weight: 800; color: #6EE7B7;">Endosmosis (Inward)</div>
+                </div>
+                <div style="background: #022C22; padding: 8px 10px; border-radius: 8px; border-left: 3px solid #38BDF8;">
+                    <div style="font-size: 10px; color: #9AE6B4;">TURGOR PRESSURE / VOLUME</div>
+                    <div id="disp-turgor" style="font-size: 13.5px; font-weight: 800; color: #38BDF8;">+320 kPa (Turgid)</div>
+                </div>
+                <div style="background: #022C22; padding: 8px 10px; border-radius: 8px; border-left: 3px solid #FBBF24;">
+                    <div style="font-size: 10px; color: #9AE6B4;">CELL PHYSIOLOGICAL STATE</div>
+                    <div id="disp-state" style="font-size: 13.5px; font-weight: 800; color: #FBBF24;">Fully Turgid (Plant)</div>
+                </div>
+                <div style="background: #022C22; padding: 8px 10px; border-radius: 8px; border-left: 3px solid #F472B6;">
+                    <div style="font-size: 10px; color: #9AE6B4;">WATER POTENTIAL (Ψw)</div>
+                    <div id="disp-pot" style="font-size: 13.5px; font-weight: 800; color: #F472B6;">-150 kPa</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+                <button onclick="setTonicityPreset(5)" style="background: #047857; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer;">💧 Pure Distilled Water (Hypotonic)</button>
+                <button onclick="setTonicityPreset(50)" style="background: #0D9488; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer;">⚖️ 0.9% Isotonic Saline</button>
+                <button onclick="setTonicityPreset(90)" style="background: #B45309; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-weight: 700; font-size: 11px; cursor: pointer;">🧂 10% Hypertonic Salt Solution</button>
+            </div>
+        </div>
+
+        <script>
+        (function() {
+            var canvas = document.getElementById('osmosisCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var particles = [];
+            for (var i = 0; i < 40; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.5) * 1.5
+                });
+            }
+
+            window.setTonicityPreset = function(val) {
+                var slider = document.getElementById('slider-tonicity');
+                if (slider) {
+                    slider.value = val;
+                    updateOsmosis();
+                }
+            };
+
+            window.updateOsmosis = function() {
+                var tonicity = parseInt(document.getElementById('slider-tonicity').value);
+                var cellType = document.getElementById('select-celltype').value;
+
+                var tonLabel = "Isotonic Solution (Equilibrium)";
+                var fluxLabel = "No Net Flux (Dynamic Eq.)";
+                var turgorLabel = "0 kPa (Flaccid)";
+                var stateLabel = "Normal Unstressed";
+                var potLabel = "-400 kPa";
+
+                if (tonicity < 40) {
+                    tonLabel = "Hypotonic (Dilute Exterior, High Water Pot.)";
+                    fluxLabel = "Endosmosis (Water Inward ➔)";
+                    if (cellType === "plant") {
+                        turgorLabel = "+380 kPa (High Turgor)";
+                        stateLabel = "Turgid (Rigid Wall Holds) ✨";
+                    } else {
+                        turgorLabel = "+450 kPa (Osmotic Lysis)";
+                        stateLabel = "Hemolysis / Bursts 💥";
+                    }
+                    potLabel = "-100 kPa";
+                } else if (tonicity > 60) {
+                    tonLabel = "Hypertonic (Concentrated Solute Exterior)";
+                    fluxLabel = "Exosmosis (Water Outward ⬅)";
+                    if (cellType === "plant") {
+                        turgorLabel = "-250 kPa (Negative)";
+                        stateLabel = "Plasmolysis (Membrane Detached) 🥀";
+                    } else {
+                        turgorLabel = "-300 kPa (Crenated)";
+                        stateLabel = "Crenation (Shriveled RBC) ⚠️";
+                    }
+                    potLabel = "-950 kPa";
+                }
+
+                document.getElementById('val-tonicity').innerText = tonLabel;
+                document.getElementById('disp-flux').innerText = fluxLabel;
+                document.getElementById('disp-turgor').innerText = turgorLabel;
+                document.getElementById('disp-state').innerText = stateLabel;
+                document.getElementById('disp-pot').innerText = potLabel;
+
+                drawOsmosis(tonicity, cellType);
+            };
+
+            function drawOsmosis(tonicity, cellType) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                var cx = canvas.width / 2;
+                var cy = canvas.height / 2;
+
+                // Outer solution background hue
+                var bgAlpha = tonicity / 150;
+                ctx.fillStyle = 'rgba(217, 119, 6, ' + bgAlpha + ')';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Water molecules in background
+                ctx.fillStyle = '#6EE7B7';
+                particles.forEach(function(p) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                if (cellType === "plant") {
+                    // Cellulose Cell Wall (Fixed Rect)
+                    ctx.strokeStyle = '#10B981';
+                    ctx.lineWidth = 5;
+                    ctx.strokeRect(cx - 110, cy - 65, 220, 130);
+
+                    // Cell Wall Label
+                    ctx.fillStyle = '#A7F3D0';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.fillText('Rigid Cellulose Cell Wall (Protects against Lysis)', cx - 105, cy - 72);
+
+                    // Plasma membrane size changes based on tonicity
+                    var shrink = (tonicity > 60) ? (tonicity - 60) * 0.7 : 0;
+                    var memW = 210 - shrink * 2;
+                    var memH = 120 - shrink * 1.5;
+
+                    ctx.fillStyle = '#065F46';
+                    ctx.fillRect(cx - memW / 2, cy - memH / 2, memW, memH);
+                    ctx.strokeStyle = '#34D399';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(cx - memW / 2, cy - memH / 2, memW, memH);
+
+                    // Central Vacuole
+                    var vacW = memW * 0.55;
+                    var vacH = memH * 0.55;
+                    ctx.fillStyle = '#0284C7';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, vacW / 2, vacH / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#BAE6FD';
+                    ctx.font = 'bold 9.5px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Central Vacuole (Cell Sap)', cx, cy + 3);
+
+                    // Nucleus
+                    ctx.fillStyle = '#7C3AED';
+                    ctx.beginPath();
+                    ctx.arc(cx - memW / 3, cy - memH / 4, 12, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Chloroplast dots
+                    ctx.fillStyle = '#22C55E';
+                    [-40, 45, 60, -60].forEach(function(dx, idx) {
+                        ctx.beginPath();
+                        ctx.arc(cx + dx, cy + ((idx % 2 === 0) ? 35 : -35), 7, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                } else {
+                    // Animal RBC (No cell wall)
+                    var radius = 55;
+                    if (tonicity < 40) {
+                        radius = 75; // swollen or lysed
+                    } else if (tonicity > 60) {
+                        radius = 40; // crenated
+                    }
+
+                    ctx.fillStyle = '#DC2626';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#FCA5A5';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    // Inner biconcave impression
+                    ctx.fillStyle = '#991B1B';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius * 0.45, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    if (tonicity < 40) {
+                        ctx.fillText('💥 Swollen / Osmotic Lysis', cx, cy - radius - 8);
+                    } else if (tonicity > 60) {
+                        ctx.fillText('⚠️ Shriveled / Crenated RBC', cx, cy - radius - 8);
+                    } else {
+                        ctx.fillText('✨ Biconcave RBC Disc', cx, cy - radius - 8);
+                    }
+                }
+            }
+
+            setInterval(function() {
+                var ton = parseInt(document.getElementById('slider-tonicity').value);
+                var ctype = document.getElementById('select-celltype').value;
+                drawOsmosis(ton, ctype);
+            }, 100);
+
+            updateOsmosis();
+        })();
+        </script>
+        """
+
+        workflow_mermaid = """flowchart TD
+    subgraph Circ["Human Double Circulation (William Harvey Pathway)"]
+        Deox["Systemic Tissues: Deoxygenated Blood"] -->|Superior & Inferior Vena Cava| RA["Right Atrium"]
+        RA -->|Tricuspid Valve| RV["Right Ventricle"]
+        RV -->|Pulmonary Artery (Deox)| Lungs["Lungs Alveolar Capillaries: Gas Exchange (CO2 out, O2 in)"]
+        Lungs -->|Pulmonary Veins (Oxygenated)| LA["Left Atrium"]
+        LA -->|Bicuspid / Mitral Valve| LV["Left Ventricle (Thick Myocardium)"]
+        LV -->|Systemic Aorta (High Hydrostatic Pressure)| Organs["Vital Organs & Tissues (Cellular Respiration: C6H12O6 + 6O2)"]
+    end
+    subgraph Excr["Nephron Renal Filtration (Kidney Unit)"]
+        RenalArt["Renal Artery"] --> Glom["Glomerulus (Fenestrated Capillaries)"]
+        Glom -->|High Pressure Ultrafiltration| Bow["Bowman's Capsule (Primary Filtrate: Glucose, Amino Acids, Urea)"]
+        Bow --> PCT["PCT: 100% Selective Reabsorption of Glucose & 70% Electrolytes"]
+        PCT --> Loop["Loop of Henle: Countercurrent Mechanism & Water Reabsorption"]
+        Loop --> DCT["DCT: Hormonal Tubular Secretion & Water Conservation (ADH)"]
+        DCT --> Urine["Collecting Duct ➔ Ureter ➔ Urinary Bladder (Urea Excretion)"]
+    end
+    Circ -.->|Nutrient & Waste Exchange| Excr
+    style LA fill:#EFF6FF,stroke:#2563EB,stroke-width:2px;
+    style LV fill:#EFF6FF,stroke:#2563EB,stroke-width:2px;
+    style RV fill:#FEF2F2,stroke:#DC2626,stroke-width:2px;
+    style RA fill:#FEF2F2,stroke:#DC2626,stroke-width:2px;
+    style Bow fill:#ECFDF5,stroke:#059669,stroke-width:2px;
+    style PCT fill:#ECFDF5,stroke:#059669,stroke-width:2px;
+        """
+
+        phet_url = "https://phet.colorado.edu/sims/html/membrane-transport/latest/membrane-transport_en.html"
+        explorer_3d_url = "https://www.geogebra.org/m/k8c9p8vz"
+
+        concept_game_html = """
+        <div style="background: #022C22; border-radius: 14px; padding: 14px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #065F46; padding-bottom: 8px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-weight: 900; font-size: 13.5px; color: #6EE7B7;">🧬 Cell Defender: Organelle Function & Osmosis Mastery Arcade</span>
+                    <span style="background: #064E3B; border: 1px solid #059669; color: #A7F3D0; font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700;">Biology Mini-Game</span>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span style="font-size: 11px; color: #9AE6B4;">SCORE: <strong id="bio-score" style="color: #FCD34D; font-size: 14px;">0</strong></span>
+                    <span style="font-size: 11px; color: #9AE6B4;">STREAK: <strong id="bio-streak" style="color: #6EE7B7; font-size: 14px;">0🔥</strong></span>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div style="background: #064E3B; border: 1px solid #059669; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;">
+                <div style="font-size: 11px; color: #6EE7B7; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 4px;" id="bio-cat">ORGANELLE IDENTIFICATION</div>
+                <div style="font-size: 13.5px; font-weight: 700; color: #F8FAFC; line-height: 1.4;" id="bio-prompt">Loading question...</div>
+            </div>
+
+            <!-- 4 Options Grid -->
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px;" id="bio-options"></div>
+
+            <!-- Feedback Bar -->
+            <div id="bio-feedback" style="min-height: 28px; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; background: #065F46; color: #D1FAE5;">
+                <span>Select the scientifically accurate organelle or physiological response to score!</span>
+                <button onclick="nextBioQuestion()" style="background: #059669; color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 10.5px; cursor: pointer; font-weight: 800;">Skip ⏩</button>
+            </div>
+        </div>
+
+        <script>
+        (function() {
+            var questions = [
+                {
+                    cat: "CELL ORGANELLES & BIO-ENERGETICS",
+                    prompt: "Which organelle is universally known as the 'Powerhouse of the Cell' because it synthesizes ATP through cellular respiration?",
+                    opts: ["Mitochondria", "Ribosome", "Endoplasmic Reticulum", "Lysosome"],
+                    ans: 0,
+                    fact: "Mitochondria possess their own circular DNA and 70S ribosomes (Endosymbiotic origin)!"
+                },
+                {
+                    cat: "OSMOTIC TONICITY",
+                    prompt: "When a plant cell is immersed in a concentrated salt (hypertonic) solution, water flows out via exosmosis causing the cytoplasm to shrink away from the cell wall. This phenomenon is called:",
+                    opts: ["Plasmolysis", "Hemolysis", "Depolarization", "Endocytosis"],
+                    ans: 0,
+                    fact: "Plasmolysis is reversible: placing the plasmolyzed cell back into hypotonic pure water causes deplasmolysis!"
+                },
+                {
+                    cat: "HUMAN CIRCULATORY SYSTEM",
+                    prompt: "Which blood vessel carries fully oxygenated blood from the lungs directly into the Left Atrium of the heart?",
+                    opts: ["Pulmonary Veins", "Pulmonary Artery", "Aorta", "Superior Vena Cava"],
+                    ans: 0,
+                    fact: "Pulmonary veins are the only veins in human circulation that carry oxygen-rich blood!"
+                },
+                {
+                    cat: "RENAL EXCRETION (NEPHRON)",
+                    prompt: "In the functional unit of the kidney (Nephron), where does 100% of selective reabsorption of glucose and amino acids occur?",
+                    opts: ["Proximal Convoluted Tubule (PCT)", "Bowman's Capsule", "Glomerulus", "Collecting Duct"],
+                    ans: 0,
+                    fact: "PCT has dense microvilli brush-borders providing massive surface area for active transport of vital nutrients!"
+                },
+                {
+                    cat: "CELL DIVISION & DIGESTION",
+                    prompt: "Which organelle is termed the 'Suicide Bag' because its hydrolytic enzymes digest cellular debris during apoptosis or damage?",
+                    opts: ["Lysosome", "Centrosome", "Peroxisome", "Golgi Apparatus"],
+                    ans: 0,
+                    fact: "Lysosomal enzymes (acid hydrolases) function optimally at acidic pH ~ 4.5 maintained by proton pumps!"
+                },
+                {
+                    cat: "MENDELIAN GENETICS",
+                    prompt: "In a monohybrid cross between heterozygous tall pea plants (Tt x Tt), what is the phenotypic ratio of Tall to Dwarf offspring in the F2 generation?",
+                    opts: ["3 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1", "1 : 1"],
+                    ans: 0,
+                    fact: "The phenotypic ratio is 3 Tall : 1 Dwarf; while the genotypic ratio is 1 TT : 2 Tt : 1 tt!"
+                }
+            ];
+
+            var score = 0;
+            var streak = 0;
+            var currentIdx = 0;
+
+            function shuffle(arr) {
+                var c = arr.slice();
+                for (var i = c.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var t = c[i]; c[i] = c[j]; c[j] = t;
+                }
+                return c;
+            }
+
+            window.renderBioQ = function() {
+                var q = questions[currentIdx];
+                document.getElementById('bio-cat').innerText = q.cat;
+                document.getElementById('bio-prompt').innerText = q.prompt;
+
+                var container = document.getElementById('bio-options');
+                container.innerHTML = '';
+
+                // Create array of objects to track original answer index after shuffle
+                var indexedOpts = q.opts.map(function(opt, idx) {
+                    return { text: opt, isCorrect: (idx === q.ans) };
+                });
+                var shuffled = shuffle(indexedOpts);
+
+                shuffled.forEach(function(item) {
+                    var btn = document.createElement('button');
+                    btn.innerText = item.text;
+                    btn.style.background = '#047857';
+                    btn.style.color = '#F8FAFC';
+                    btn.style.border = '1px solid #10B981';
+                    btn.style.borderRadius = '8px';
+                    btn.style.padding = '8px 10px';
+                    btn.style.fontWeight = '700';
+                    btn.style.fontSize = '12px';
+                    btn.style.cursor = 'pointer';
+                    btn.style.textAlign = 'left';
+                    btn.style.transition = 'all 0.15s ease';
+
+                    btn.onmouseover = function() { btn.style.background = '#059669'; };
+                    btn.onmouseout = function() { btn.style.background = '#047857'; };
+
+                    btn.onclick = function() {
+                        var fb = document.getElementById('bio-feedback');
+                        if (item.isCorrect) {
+                            score += 100 + (streak * 20);
+                            streak += 1;
+                            fb.style.background = '#065F46';
+                            fb.style.color = '#A7F3D0';
+                            fb.innerHTML = '<span>✅ <strong>Correct!</strong> ' + q.fact + '</span>';
+                        } else {
+                            streak = 0;
+                            fb.style.background = '#7F1D1D';
+                            fb.style.color = '#FECACA';
+                            fb.innerHTML = '<span>❌ <strong>Incorrect.</strong> ' + q.fact + '</span>';
+                        }
+                        document.getElementById('bio-score').innerText = score;
+                        document.getElementById('bio-streak').innerText = streak + '🔥';
+
+                        setTimeout(function() {
+                            window.nextBioQuestion();
+                        }, 1300);
+                    };
+
+                    container.appendChild(btn);
+                });
+            };
+
+            window.nextBioQuestion = function() {
+                currentIdx = (currentIdx + 1) % questions.length;
+                window.renderBioQ();
+            };
+
+            window.renderBioQ();
+        })();
+        </script>
+        """
+
+        model_3d_html = """
+        <div style="background: #022C22; border-radius: 14px; padding: 14px; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #065F46; padding-bottom: 6px; margin-bottom: 10px;">
+                <span style="font-weight: 800; font-size: 13px; color: #6EE7B7;">🧬 3D Interactive Double Helix & Organelle Model</span>
+                <span style="background: #064E3B; border: 1px solid #059669; padding: 2px 8px; border-radius: 999px; font-size: 10px; color: #A7F3D0;">Drag to Rotate 360°</span>
+            </div>
+            <canvas id="bio3dCanvas" width="480" height="240" style="background: #011C15; border-radius: 10px; border: 1px solid #065F46; width: 100%; display: block; cursor: grab;"></canvas>
+            <div style="font-size: 10.5px; color: #9AE6B4; margin-top: 6px;">💡 Double-strand B-DNA antiparallel helix with major & minor grooves (Watson & Crick Architecture).</div>
+        </div>
+        <script>
+        (function() {
+            var canvas = document.getElementById('bio3dCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var angle = 0;
+            var isDragging = false, lastX = 0;
+
+            canvas.addEventListener('mousedown', function(e) { isDragging = true; lastX = e.clientX; });
+            window.addEventListener('mouseup', function() { isDragging = false; });
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                var dx = e.clientX - lastX;
+                angle += dx * 0.02;
+                lastX = e.clientX;
+            });
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (!isDragging) angle += 0.02;
+
+                var cx = canvas.width / 2;
+                var cy = canvas.height / 2;
+                var numBases = 28;
+
+                for (var i = 0; i < numBases; i++) {
+                    var y = (i - numBases / 2) * 8 + cy;
+                    var theta = angle + (i * 0.45);
+                    var x1 = cx + Math.sin(theta) * 55;
+                    var z1 = Math.cos(theta);
+                    var x2 = cx - Math.sin(theta) * 55;
+
+                    // Base pair rungs
+                    ctx.strokeStyle = (i % 2 === 0) ? 'rgba(56, 189, 248, 0.7)' : 'rgba(251, 191, 36, 0.7)';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y);
+                    ctx.lineTo(x2, y);
+                    ctx.stroke();
+
+                    // Strand 1 phosphate-sugar ball
+                    var r1 = 4.5 + z1 * 1.5;
+                    ctx.fillStyle = '#10B981';
+                    ctx.beginPath();
+                    ctx.arc(x1, y, Math.max(2, r1), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Strand 2 phosphate-sugar ball
+                    var r2 = 4.5 - z1 * 1.5;
+                    ctx.fillStyle = '#6EE7B7';
+                    ctx.beginPath();
+                    ctx.arc(x2, y, Math.max(2, r2), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(render);
+            }
+            render();
+        })();
+        </script>
+        """
+
+        diagram_svg = f"""
+        <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; border-radius: 12px; background: #F0FDF4; border: 1.5px solid #86EFAC;">
+            <!-- Outer Title Banner -->
+            <rect x="15" y="10" width="510" height="26" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+            <text x="270" y="27" font-size="11.5" font-weight="bold" fill="#14532D" text-anchor="middle">Standard Board Exam Diagram: Generalized Plant Cell &amp; Osmotic Organelles</text>
+            
+            <!-- Plant Cell Wall (Hexagonal / Polygon outline) -->
+            <polygon points="60,45 280,45 310,130 280,205 60,205 30,130" fill="#BBF7D0" stroke="#15803D" stroke-width="4.5"/>
+            <polygon points="63,48 277,48 306,130 277,202 63,202 34,130" fill="#DCFCE7" stroke="#22C55E" stroke-width="2"/>
+            
+            <!-- Large Central Vacuole -->
+            <ellipse cx="160" cy="125" rx="75" ry="48" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+            <text x="160" y="122" font-size="11" font-weight="bold" fill="#0369A1" text-anchor="middle">Central Vacuole</text>
+            <text x="160" y="137" font-size="9" fill="#0284C7" text-anchor="middle">(Cell Sap &amp; Turgor)</text>
+            
+            <!-- Nucleus with Double Membrane & Nucleolus -->
+            <circle cx="85" cy="85" r="22" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+            <circle cx="85" cy="85" r="8" fill="#6D28D9"/>
+            <text x="85" y="117" font-size="9.5" font-weight="bold" fill="#5B21B6" text-anchor="middle">Nucleus &amp; DNA</text>
+            
+            <!-- Chloroplasts with Grana Stacks -->
+            <ellipse cx="245" cy="75" rx="18" ry="12" fill="#15803D" stroke="#166534" stroke-width="1.5"/>
+            <line x1="233" y1="75" x2="257" y2="75" stroke="#86EFAC" stroke-width="2"/>
+            <line x1="236" y1="72" x2="254" y2="72" stroke="#86EFAC" stroke-width="1.5"/>
+            <text x="245" y="96" font-size="8.5" font-weight="bold" fill="#166534" text-anchor="middle">Chloroplast</text>
+            
+            <!-- Mitochondria with Cristae Foldings -->
+            <ellipse cx="240" cy="170" rx="20" ry="11" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+            <path d="M 226 170 Q 233 164 240 170 T 254 170" stroke="#B45309" stroke-width="1.5" fill="none"/>
+            <text x="240" y="190" font-size="8.5" font-weight="bold" fill="#92400E" text-anchor="middle">Mitochondria (ATP)</text>
+
+            <!-- Labeled Legend Card on Right Side -->
+            <rect x="335" y="45" width="190" height="160" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+            <text x="345" y="65" font-size="11" font-weight="bold" fill="#0F172A">Mandatory Exam Labels:</text>
+            <text x="345" y="87" font-size="9.5" fill="#15803D">1. Cell Wall (Cellulose Rigidity)</text>
+            <text x="345" y="107" font-size="9.5" fill="#0369A1">2. Tonoplast (Vacuolar Membrane)</text>
+            <text x="345" y="127" font-size="9.5" fill="#166534">3. Chloroplast (Site of Calvin Cycle)</text>
+            <text x="345" y="147" font-size="9.5" fill="#B45309">4. Mitochondria (Cellular Respiration)</text>
+            <text x="345" y="167" font-size="9.5" fill="#5B21B6">5. Nucleus (Genetic Control Unit)</text>
+            <text x="345" y="190" font-size="9" font-weight="bold" fill="#059669">✓ Class {class_num}th {subject} Standard</text>
+        </svg>
+        """
+        diagram_svg_html = wrap_svg_diagram(diagram_svg, f"Technical Board Exam Diagram: {active_topic[:35]}")
 
     # 5. DYNAMIC / UNIVERSAL FALLBACK FOR OTHER TOPICS OR INGESTED MATERIAL
     else:

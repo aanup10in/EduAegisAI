@@ -166,6 +166,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
           >
             <option value="Physics">Physics (Mechanics, Optics &amp; Energy)</option>
             <option value="Chemistry">Chemistry (Matter, Reactions &amp; Structure)</option>
+            <option value="Biology">Biology (Life Processes, Genetics &amp; Ecology)</option>
             <option value="Mathematics">Mathematics (Algebra, Geometry &amp; Number Systems)</option>
             <option value="All">All Subjects (Comprehensive Science &amp; Maths)</option>
           </select>

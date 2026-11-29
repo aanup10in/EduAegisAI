@@ -65,6 +65,18 @@ const BENCHMARK_SEEDS: ScorecardRecord[] = [
     isBenchmark: true
   },
   {
+    topic: "Life Processes: Nutrition & Photosynthesis",
+    subject: "Biology",
+    date: "2025-11-22",
+    marksAwarded: 18.0,
+    maxMarks: 20.0,
+    percentage: 90.0,
+    grade: "A+ (Outstanding)",
+    status: "ACCEPTED",
+    remarks: "Detailed explanation of stomatal opening and light-independent Calvin cycle.",
+    isBenchmark: true
+  },
+  {
     topic: "Rational & Real Number Systems",
     subject: "Mathematics",
     date: "2025-11-25",
@@ -280,12 +292,16 @@ export const StudentHistory: React.FC<StudentHistoryProps> = ({
                   ? "bg-blue-600"
                   : sub.subject === "Chemistry"
                   ? "bg-emerald-600"
+                  : sub.subject === "Biology"
+                  ? "bg-teal-600"
                   : "bg-purple-600";
               const tagColor =
                 sub.subject === "Physics"
                   ? "bg-blue-50 text-blue-700 border-blue-200"
                   : sub.subject === "Chemistry"
                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : sub.subject === "Biology"
+                  ? "bg-teal-50 text-teal-700 border-teal-200"
                   : "bg-purple-50 text-purple-700 border-purple-200";
 
               return (

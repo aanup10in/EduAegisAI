@@ -760,7 +760,7 @@ DEFAULT_USERS = {
         "name": "System Administrator",
         "role": "admin",
         "password": "eduaegis123",
-        "subjects": ["Physics", "Chemistry", "Mathematics"],
+        "subjects": ["Physics", "Chemistry", "Biology", "Mathematics"],
         "email": "admin@eduaegis.org",
         "department": "Office of Academic Governance & Compliance"
     }
@@ -1532,7 +1532,7 @@ if st.session_state["logged_in_user"] is None:
                 with col_tc1:
                     sign_subjs = st.multiselect(
                         "5. Teaching Subject(s) *",
-                        ["Physics", "Chemistry", "Mathematics"],
+                        ["Physics", "Chemistry", "Biology", "Mathematics"],
                         default=["Physics"],
                         key="sign_subjs"
                     )
@@ -1672,7 +1672,7 @@ if st.session_state.get("last_synced_user_token") != user_sync_token:
         if target_class not in [8, 9, 10]:
             target_class = 9
         target_subj = current_user.get("preferredSubject") or current_user.get("subject") or "Physics"
-        if target_subj not in ["Physics", "Chemistry", "Mathematics"]:
+        if target_subj not in ["Physics", "Chemistry", "Biology", "Mathematics"]:
             target_subj = "Physics"
 
         st.session_state["selected_curriculum_board"] = target_board
@@ -1687,7 +1687,7 @@ if st.session_state.get("last_synced_user_token") != user_sync_token:
         st.session_state["ref_subj"] = target_subj
     elif user_role == "teacher":
         t_subjs = current_user.get("subjects", ["Physics"])
-        target_subj = t_subjs[0] if t_subjs and t_subjs[0] in ["Physics", "Chemistry", "Mathematics"] else "Physics"
+        target_subj = t_subjs[0] if t_subjs and t_subjs[0] in ["Physics", "Chemistry", "Biology", "Mathematics"] else "Physics"
         st.session_state["selected_curriculum_board"] = "All Board"
         st.session_state["global_board_selector"] = "All Board"
         st.session_state["g_board"] = "All Board"
@@ -2071,16 +2071,38 @@ if tab_tutor is not None:
             t_class = st.selectbox("1. Class", [8, 9, 10], index=t_class_idx, key="t_class")
         with col_t2:
             cur_t_subj = st.session_state.get("t_subj", pref_subj)
-            subj_opts = ["Physics", "Chemistry", "Mathematics"]
+            subj_opts = ["Physics", "Chemistry", "Biology", "Mathematics"]
             t_subj_idx = subj_opts.index(cur_t_subj) if cur_t_subj in subj_opts else 0
             t_subject = st.selectbox("2. Subject", subj_opts, index=t_subj_idx, key="t_subj")
         with col_t3:
             if t_subject == "Physics":
-                t_topics = ["Newton's Second Law & Momentum (F = ma)", "Inertia and First Law of Motion", "Universal Gravitation & Floatation", "Work, Energy & Power", "Sound & Waves"]
+                if t_class == 8:
+                    t_topics = ["Force and Pressure (Atmospheric Pressure)", "Friction: Types, Causes & Streamlining", "Sound & Vibration Mechanics", "Chemical Effects of Electric Current"]
+                elif t_class == 9:
+                    t_topics = ["Newton's Second Law & Momentum (F = ma)", "Inertia and First Law of Motion", "Universal Gravitation & Floatation", "Work, Energy & Power", "Sound & Ultrasonic Waves"]
+                else:
+                    t_topics = ["Light: Reflection & Refraction (Snell's Law)", "Electricity: Ohm's Law & Circuit Resistivity", "Magnetic Effects of Electric Current", "Sources of Energy"]
             elif t_subject == "Chemistry":
-                t_topics = ["Evaporation & Latent Heat Cooling", "States of Matter & Phase Transitions", "Atoms, Molecules & Chemical Formulas", "Structure of the Atom"]
-            else:
-                t_topics = ["Rational vs Irrational Numbers", "Rationalizing the Denominator", "Laws of Exponents", "Polynomials & Factorization", "Linear Equations"]
+                if t_class == 8:
+                    t_topics = ["Combustion and Flame: Calorific Values", "Metals and Non-Metals: Chemical Reactivity Series", "Synthetic Fibres and Plastics", "Coal and Petroleum Refining"]
+                elif t_class == 9:
+                    t_topics = ["Evaporation & Latent Heat Cooling", "States of Matter & Phase Transitions", "Atoms, Molecules & Chemical Formulas", "Structure of the Atom (Bohr & Rutherford)"]
+                else:
+                    t_topics = ["Chemical Reactions & Equations (Balancing & Types)", "Acids, Bases and Salts (pH Scale & Neutralization)", "Metals and Non-Metals: Metallurgy & Reactivity", "Carbon and its Compounds (Homologous Series)"]
+            elif t_subject == "Biology":
+                if t_class == 8:
+                    t_topics = ["Cell: Structure and Functions (Plant vs Animal Cell)", "Microorganisms: Friend and Foe (Nitrogen Cycle)", "Crop Production and Management", "Conservation of Plants and Animals"]
+                elif t_class == 9:
+                    t_topics = ["The Fundamental Unit of Life (Cell & Organelles)", "Tissues: Plant & Animal Tissues (Xylem, Phloem, Muscular & Nervous)", "Improvement in Food Resources", "Diversity in Living Organisms"]
+                else:
+                    t_topics = ["Life Processes: Nutrition & Photosynthesis", "Life Processes: Double Circulation & Nephron Excretion", "Control and Coordination (Neuron & Endocrine Glands)", "Heredity and Mendel's Laws of Inheritance"]
+            else:  # Mathematics
+                if t_class == 8:
+                    t_topics = ["Linear Equations in One Variable", "Rational Numbers: Operations & Density Property", "Understanding Quadrilaterals", "Mensuration & Solid Shapes"]
+                elif t_class == 9:
+                    t_topics = ["Rational vs Irrational Numbers", "Rationalizing the Denominator & Surds", "Laws of Exponents & Real Numbers", "Polynomials & Remainder Theorem Factorization", "Linear Equations in Two Variables (Cartesian Graphs)"]
+                else:
+                    t_topics = ["Real Numbers & Fundamental Theorem of Arithmetic", "Polynomials: Zeros & Coefficients", "Pair of Linear Equations in Two Variables", "Quadratic Equations (Discriminant & Roots)", "Triangles & Similarity Theorems"]
             
             cur_t_top = st.session_state.get(f"t_top_{t_subject}")
             top_idx = t_topics.index(cur_t_top) if cur_t_top in t_topics else 0
@@ -2573,8 +2595,8 @@ if tab_grader is not None:
             g_class = st.selectbox("2. Class", [8, 9, 10], index=g_c_idx, key="g_class")
         with g_col3:
             cur_g_subj = st.session_state.get("g_subj", pref_subj_grader)
-            g_s_idx = ["Physics", "Chemistry", "Mathematics"].index(cur_g_subj) if cur_g_subj in ["Physics", "Chemistry", "Mathematics"] else 0
-            g_subject = st.selectbox("3. Subject", ["Physics", "Chemistry", "Mathematics"], index=g_s_idx, key="g_subj")
+            g_s_idx = ["Physics", "Chemistry", "Biology", "Mathematics"].index(cur_g_subj) if cur_g_subj in ["Physics", "Chemistry", "Biology", "Mathematics"] else 0
+            g_subject = st.selectbox("3. Subject", ["Physics", "Chemistry", "Biology", "Mathematics"], index=g_s_idx, key="g_subj")
 
         # Custom Learning Material / Document / YouTube Ingestion for Grader
         active_tutor_src = st.session_state.get("tutor_active_source")
@@ -3122,6 +3144,16 @@ if tab_history is not None:
                         "Remarks": "Rigorous proofs for irrationality of √2 and recurring decimal conversions."
                     },
                     {
+                        "Exam Topic": "The Fundamental Unit of Life: Cell Biology & Osmosis",
+                        "Subject": "Biology",
+                        "Date": "2025-11-26",
+                        "Marks": "18.0 / 20.0",
+                        "Percentage": 90.0,
+                        "Grade": "A+ (Outstanding)",
+                        "Status": "ACCEPTED",
+                        "Remarks": "Accurate description of plant cell turgor pressure, endosmosis vs exosmosis, and organelle roles."
+                    },
+                    {
                         "Exam Topic": "Gravitation & Universal Gravitational Law",
                         "Subject": "Physics",
                         "Date": "2025-11-28",
@@ -3377,7 +3409,7 @@ if tab_teacher is not None:
             teacher_name = current_user.get("name", "Faculty")
             teacher_id = current_user.get("id", "TCH-201")
         else:
-            teacher_subjects = ["Physics", "Chemistry", "Mathematics"]
+            teacher_subjects = ["Physics", "Chemistry", "Biology", "Mathematics"]
             t_subs = all_submissions
             teacher_name = "All Faculty (Admin View)"
             teacher_id = "ADM-ALL"
@@ -4488,8 +4520,8 @@ if tab_references is not None:
             ref_class = st.selectbox("2. Filter References by Class:", [8, 9, 10], index=ref_c_idx, key="ref_class_select")
         with ref_f3:
             cur_ref_s = st.session_state.get("ref_subj", "Physics")
-            ref_s_idx = ["Physics", "Chemistry", "Mathematics"].index(cur_ref_s) if cur_ref_s in ["Physics", "Chemistry", "Mathematics"] else 0
-            ref_subject = st.selectbox("3. Filter References by Subject:", ["Physics", "Chemistry", "Mathematics"], index=ref_s_idx, key="ref_subj_select")
+            ref_s_idx = ["Physics", "Chemistry", "Biology", "Mathematics"].index(cur_ref_s) if cur_ref_s in ["Physics", "Chemistry", "Biology", "Mathematics"] else 0
+            ref_subject = st.selectbox("3. Filter References by Subject:", ["Physics", "Chemistry", "Biology", "Mathematics"], index=ref_s_idx, key="ref_subj_select")
 
         st.session_state["ref_board"] = ref_board
         st.session_state["ref_class"] = ref_class
@@ -4924,7 +4956,7 @@ if tab_references is not None:
                 key="comp_exam_scope_filter"
             )
         with col_ef2:
-            subj_filter_opts = [f"Profile Subject: {ref_subject}", "All Subjects", "Physics", "Chemistry", "Mathematics"]
+            subj_filter_opts = [f"Profile Subject: {ref_subject}", "All Subjects", "Physics", "Chemistry", "Biology", "Mathematics"]
             subj_filter_sel = st.selectbox(
                 "📚 Filter by Target Subject:",
                 subj_filter_opts,

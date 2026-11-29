@@ -1257,6 +1257,334 @@ def get_full_question_bank():
         }
     ]
 
+
+    # =========================================================================
+    # BIOLOGY QUESTION BANKS (CLASSES 8, 9, 10)
+    # =========================================================================
+    qb[(8, "Biology")] = [
+        {
+            "topic": "Cell: Structure & Functions (Plant vs Animal Cell)",
+            "questions": [
+                {
+                    "id": "q1_b8",
+                    "text": "State the Cell Theory. Who proposed it and who expanded it to state 'Omnis cellula e cellula'?",
+                    "marks": 5,
+                    "exemplar": "Cell Theory states: 1) All living organisms are composed of one or more cells. 2) The cell is the basic structural and functional unit of life. Proposed by Schleiden (1838) and Schwann (1839). Expanded by Rudolf Virchow (1855) who added that all cells arise from pre-existing cells ('Omnis cellula e cellula').",
+                    "avg_ans": "Cell theory says all organisms are made of cells and cell is basic unit. Schleiden and Schwann gave it and Virchow said all cells come from pre-existing cells.",
+                    "keywords": ["cell theory", "schleiden", "schwann", "virchow", "pre-existing", "structural", "functional", "unit of life"]
+                },
+                {
+                    "id": "q2_b8",
+                    "text": "Differentiate between a plant cell and an animal cell with three structural differences.",
+                    "marks": 3,
+                    "exemplar": "1) Plant cells have a rigid outer cell wall made of cellulose; animal cells lack cell wall. 2) Plant cells contain chloroplasts with chlorophyll for photosynthesis; animal cells do not. 3) Plant cells have a large central vacuole; animal cells have small temporary vacuoles.",
+                    "avg_ans": "Plant cells have cell wall, chloroplasts, and large vacuole. Animal cells do not have cell wall or chloroplasts and have small vacuoles.",
+                    "keywords": ["cell wall", "cellulose", "chloroplast", "vacuole", "plant cell", "animal cell", "photosynthesis"]
+                },
+                {
+                    "id": "q3_b8",
+                    "text": "Why do plant cells require a rigid cell wall while animal cells do not?",
+                    "marks": 3,
+                    "exemplar": "Plants are sessile (cannot move) and must endure harsh environmental fluctuations in temperature, high wind speeds, and atmospheric moisture. The cellulose cell wall provides structural rigidity, mechanical support, and prevents cells from bursting in hypotonic conditions.",
+                    "avg_ans": "Plants cannot move to protect themselves from heat and wind. Cell wall provides mechanical strength and protection.",
+                    "keywords": ["rigid", "mechanical support", "cellulose", "environment", "bursting", "turgor", "protection", "sessile"]
+                },
+                {
+                    "id": "q4_b8",
+                    "text": "State the functions of: (a) Nucleus (b) Mitochondria (c) Chloroplast.",
+                    "marks": 4,
+                    "exemplar": "(a) Nucleus: The control center regulating all cellular metabolic activities and holding genetic material (DNA/chromosomes). (b) Mitochondria: Powerhouse of the cell generating ATP energy through respiration. (c) Chloroplast: Green plastid containing chlorophyll that traps sunlight for photosynthesis.",
+                    "avg_ans": "Nucleus controls cell activities. Mitochondria produces ATP energy. Chloroplast makes food by photosynthesis.",
+                    "keywords": ["nucleus", "mitochondria", "chloroplast", "control center", "atp", "energy", "photosynthesis", "dna"]
+                },
+                {
+                    "id": "q5_b8",
+                    "text": "What is the function of the cell membrane? Why is it described as selectively permeable?",
+                    "marks": 5,
+                    "exemplar": "The cell membrane encloses the cytoplasm, maintains cell shape, and regulates the entry and exit of substances. It is described as selectively permeable because it permits the movement of only specific molecules (like water and oxygen) while restricting others (like toxins and large solutes).",
+                    "avg_ans": "Cell membrane protects cell. It is selectively permeable because it allows only certain useful things to enter and stops harmful things.",
+                    "keywords": ["selectively permeable", "cell membrane", "entry", "exit", "regulates", "water", "solutes", "protects"]
+                }
+            ]
+        },
+        {
+            "topic": "Microorganisms: Friend and Foe & Nitrogen Cycle",
+            "questions": [
+                {
+                    "id": "q1_b8_m",
+                    "text": "Explain how Rhizobium bacteria fix atmospheric nitrogen in leguminous plants. Draw or describe the nitrogen cycle steps.",
+                    "marks": 5,
+                    "exemplar": "Rhizobium bacteria live in symbiotic association inside the root nodules of leguminous plants (peas, beans). They convert inert atmospheric nitrogen (N₂) into usable soil nitrates. Plants absorb nitrates to synthesize amino acids and proteins. Decomposers return nitrogen back to soil and atmosphere via denitrifying bacteria.",
+                    "avg_ans": "Rhizobium lives in root nodules of pulses and converts air nitrogen into nitrates for plant growth.",
+                    "keywords": ["rhizobium", "nitrogen fixation", "root nodules", "legumes", "nitrates", "atmosphere", "symbiotic", "protein"]
+                },
+                {
+                    "id": "q2_b8_m",
+                    "text": "What are antibiotics? Who discovered the first antibiotic and from which microorganism was it produced?",
+                    "marks": 3,
+                    "exemplar": "Antibiotics are chemical substances produced by microorganisms that kill or inhibit the growth of disease-causing bacteria. Discovered in 1929 by Sir Alexander Fleming from the fungus Penicillium notatum (producing Penicillin).",
+                    "avg_ans": "Antibiotics kill bacteria. Alexander Fleming discovered penicillin from Penicillium fungus.",
+                    "keywords": ["antibiotic", "alexander fleming", "penicillin", "penicillium", "bacteria", "fungus", "inhibit"]
+                },
+                {
+                    "id": "q3_b8_m",
+                    "text": "Describe the role of yeast in baking and brewing industries. Which gas makes bread dough rise?",
+                    "marks": 3,
+                    "exemplar": "Yeast reproduces rapidly and carries out anaerobic respiration (fermentation). It breaks down sugars into ethyl alcohol and carbon dioxide (CO₂). The bubbles of CO₂ gas get trapped in the dough, causing it to swell and become porous, soft, and spongy.",
+                    "avg_ans": "Yeast produces carbon dioxide during fermentation which makes bread dough fluffy and soft.",
+                    "keywords": ["yeast", "fermentation", "carbon dioxide", "co2", "dough", "baking", "spongy", "alcohol"]
+                },
+                {
+                    "id": "q4_b8_m",
+                    "text": "What is pasteurization? How does it preserve milk from bacterial spoilage?",
+                    "marks": 4,
+                    "exemplar": "Pasteurization is a milk preservation method developed by Louis Pasteur. Milk is heated to approximately 70°C for 15 to 30 seconds and then suddenly chilled to below 10°C and stored. This thermal shock destroys harmful pathogenic bacteria without degrading milk taste or nutrition.",
+                    "avg_ans": "Heating milk to 70C for 15-30 seconds and suddenly chilling kills bacteria. Invented by Louis Pasteur.",
+                    "keywords": ["pasteurization", "louis pasteur", "70", "chilled", "bacteria", "preserve", "heat", "milk"]
+                },
+                {
+                    "id": "q5_b8_m",
+                    "text": "List three methods of food preservation commonly practiced in households and explain their biological mechanisms.",
+                    "marks": 5,
+                    "exemplar": "1) Chemical method (Salt & Sugar): High osmotic pressure draws out water from microbial cells by plasmolysis, dehydrating and killing bacteria. 2) Oil & Vinegar: Creates an acidic, anaerobic environment where food spoilage bacteria cannot survive. 3) Refrigeration: Low temperatures inhibit microbial enzyme activity and prevent reproduction.",
+                    "avg_ans": "Salting, adding oil and vinegar, and cold storage in fridge prevent bacterial growth.",
+                    "keywords": ["preservation", "salt", "sugar", "osmosis", "vinegar", "acidic", "refrigeration", "low temperature"]
+                }
+            ]
+        }
+    ]
+
+    qb[(9, "Biology")] = [
+        {
+            "topic": "The Fundamental Unit of Life (Cell Organelles & Osmosis)",
+            "questions": [
+                {
+                    "id": "q1_b9",
+                    "text": "Why is the plasma membrane called selectively permeable? Differentiate between diffusion and osmosis with suitable examples.",
+                    "marks": 5,
+                    "exemplar": "The plasma membrane is selectively permeable because it regulates the entry and exit of specific substances while blocking others. Diffusion is the spontaneous movement of any substance (solid, liquid, gas) from higher to lower concentration (e.g. CO₂ exchange in lungs). Osmosis is specifically the net diffusion of water molecules across a selectively permeable membrane from high water potential to low water potential (e.g. water entering roots).",
+                    "avg_ans": "Membrane allows only selected substances to pass. Diffusion is movement from high to low concentration. Osmosis is water movement through a semipermeable membrane.",
+                    "keywords": ["selectively permeable", "diffusion", "osmosis", "semipermeable", "water potential", "concentration gradient", "membrane"]
+                },
+                {
+                    "id": "q2_b9",
+                    "text": "Describe the physiological behavior of an animal cell and a plant cell when placed in: (a) Hypotonic solution (b) Hypertonic solution.",
+                    "marks": 4,
+                    "exemplar": "(a) Hypotonic solution: Water moves into cells (endosmosis). Animal cells swell and burst due to absence of cell wall. Plant cells swell up and become turgid, but the rigid cell wall prevents bursting. (b) Hypertonic solution: Water exits cells (exosmosis). Animal cells shrink (crenation). In plant cells, the protoplasm shrinks away from the cell wall, known as plasmolysis.",
+                    "avg_ans": "In hypotonic, animal cells burst while plant cells become turgid. In hypertonic, animal cells shrink and plant cells undergo plasmolysis.",
+                    "keywords": ["hypotonic", "hypertonic", "endosmosis", "exosmosis", "turgid", "plasmolysis", "bursting", "cell wall"]
+                },
+                {
+                    "id": "q3_b9",
+                    "text": "Why are mitochondria designated as the 'powerhouse of the cell' and lysosomes as 'suicide bags'?",
+                    "marks": 4,
+                    "exemplar": "1) Mitochondria: Possess inner folded cristae with ATP-synthase complexes that generate ATP (Adenosine Triphosphate) through aerobic cellular respiration. ATP powers cellular activities. 2) Lysosomes: Contain potent hydrolytic digestive enzymes. When a cell is severely damaged or infected, lysosomes burst and their enzymes digest their own cellular components, functioning as suicide bags.",
+                    "avg_ans": "Mitochondria produce ATP energy through respiration. Lysosomes contain digestive enzymes that break down damaged cells.",
+                    "keywords": ["mitochondria", "lysosomes", "powerhouse", "suicide bags", "atp", "cristae", "hydrolytic enzymes", "digest"]
+                },
+                {
+                    "id": "q4_b9",
+                    "text": "Differentiate between Rough Endoplasmic Reticulum (RER) and Smooth Endoplasmic Reticulum (SER) in terms of structure and function.",
+                    "marks": 3,
+                    "exemplar": "RER has ribosomes attached to its outer membrane surface and is responsible for protein synthesis and transport. SER lacks ribosomes; it is involved in lipid and steroid synthesis, and plays a crucial role in detoxifying poisons and drugs in liver cells.",
+                    "avg_ans": "RER has ribosomes and makes proteins. SER has no ribosomes and makes lipids and detoxifies poisons.",
+                    "keywords": ["rer", "ser", "ribosomes", "protein synthesis", "lipids", "detoxification", "endoplasmic reticulum"]
+                },
+                {
+                    "id": "q5_b9",
+                    "text": "Explain the structure and packaging function of the Golgi Apparatus. Why are vesicles formed by Golgi important?",
+                    "marks": 4,
+                    "exemplar": "The Golgi apparatus consists of membrane-bound flattened sacs called cisternae stacked parallel to each other. It receives proteins and lipids from the ER, chemically modifies and packages them into vesicles, and dispatches them to intracellular targets or secretes them outside the cell. It is also involved in the formation of lysosomes.",
+                    "avg_ans": "Golgi consists of cisternae. It modifies, packages and stores proteins made by ER, and forms lysosomes.",
+                    "keywords": ["golgi apparatus", "cisternae", "vesicles", "packaging", "modification", "secretion", "lysosomes"]
+                }
+            ]
+        },
+        {
+            "topic": "Tissues: Plant & Animal Tissues (Xylem, Phloem, Muscular & Nervous)",
+            "questions": [
+                {
+                    "id": "q1_b9_t",
+                    "text": "Differentiate between Xylem and Phloem complex vascular tissues in plants based on components and functional transport direction.",
+                    "marks": 5,
+                    "exemplar": "1) Xylem consists of tracheids, vessels, xylem parenchyma, and xylem fibres. Most xylem elements are dead at maturity. It conducts water and dissolved mineral ions unidirectionally upward from roots to leaves via transpiration pull. 2) Phloem consists of sieve tubes, companion cells, phloem parenchyma, and phloem fibres. Most elements are living. It translocates soluble organic nutrients (sucrose) bidirectionally using ATP energy.",
+                    "avg_ans": "Xylem transports water unidirectionally and has dead cells like vessels and tracheids. Phloem transports food bidirectionally and has living sieve tubes.",
+                    "keywords": ["xylem", "phloem", "tracheids", "vessels", "sieve tubes", "companion cells", "unidirectional", "bidirectional", "water", "sucrose"]
+                },
+                {
+                    "id": "q2_b9_t",
+                    "text": "Compare Parenchyma, Collenchyma, and Sclerenchyma plant tissues based on cell wall composition and function.",
+                    "marks": 4,
+                    "exemplar": "1) Parenchyma: Thin cellulose primary cell walls with large intercellular spaces; functions in food storage and photosynthesis (chlorenchyma). 2) Collenchyma: Unevenly thickened walls with pectin at corners; provides flexible mechanical support without breaking. 3) Sclerenchyma: Uniformly thick, heavily lignified secondary walls with no intercellular spaces; dead cells providing rigid tensile strength.",
+                    "avg_ans": "Parenchyma has thin walls and stores food. Collenchyma has pectin at corners and gives flexibility. Sclerenchyma has thick dead lignin walls for strength.",
+                    "keywords": ["parenchyma", "collenchyma", "sclerenchyma", "lignin", "pectin", "cellulose", "intercellular", "mechanical support"]
+                },
+                {
+                    "id": "q3_b9_t",
+                    "text": "Draw and describe the structure of a neuron. How do electrical impulses travel across a nerve cell?",
+                    "marks": 4,
+                    "exemplar": "A neuron consists of: 1) Cyton (Cell body with nucleus and Nissl granules), 2) Dendrites (branched projections that receive stimuli), 3) Axon (long cylindrical fiber insulated by myelin sheath), 4) Nerve endings. Impulses travel as electrical action potentials: Dendrite ➔ Cyton ➔ Axon ➔ Nerve ending.",
+                    "avg_ans": "Neuron has dendrites, cell body, axon, and nerve endings. Impulse moves from dendrite through axon to nerve ending.",
+                    "keywords": ["neuron", "dendrite", "cyton", "axon", "nerve ending", "myelin", "impulse", "electrical"]
+                },
+                {
+                    "id": "q4_b9_t",
+                    "text": "Distinguish between striated, smooth, and cardiac muscular tissues with respect to location, shape, and voluntary control.",
+                    "marks": 4,
+                    "exemplar": "1) Striated muscle: Cylindrical, unbranched, multinucleated, with light/dark bands; attached to skeleton; voluntary. 2) Smooth muscle: Spindle-shaped, unbranched, uninucleated, non-striated; located in internal organ walls (stomach, blood vessels); involuntary. 3) Cardiac muscle: Cylindrical, branched, uninucleated, striated with intercalated discs; located only in heart wall; involuntary rhythmic contractions.",
+                    "avg_ans": "Striated is voluntary and cylindrical. Smooth is involuntary and spindle-shaped in stomach. Cardiac is involuntary and branched in heart.",
+                    "keywords": ["striated", "smooth", "cardiac", "voluntary", "involuntary", "spindle", "branched", "heart"]
+                },
+                {
+                    "id": "q5_b9_t",
+                    "text": "What is connective tissue? Describe the components of blood and explain why blood is categorized as a fluid connective tissue.",
+                    "marks": 3,
+                    "exemplar": "Blood connects different body systems by transporting gases, nutrients, and hormones. It consists of a fluid extracellular matrix called plasma (55%) suspending cellular elements: RBCs (erythrocytes with hemoglobin for O₂ transport), WBCs (leukocytes for immune defense), and Platelets (thrombocytes for blood clotting).",
+                    "avg_ans": "Blood is fluid connective tissue because it links body organs. It has plasma, RBCs for oxygen, WBCs for defense, and platelets for clotting.",
+                    "keywords": ["connective tissue", "blood", "plasma", "rbc", "wbc", "platelets", "hemoglobin", "transport"]
+                }
+            ]
+        }
+    ]
+
+    qb[(10, "Biology")] = [
+        {
+            "topic": "Life Processes: Nutrition, Photosynthesis & Digestion",
+            "questions": [
+                {
+                    "id": "q1_b10",
+                    "text": "Write the balanced chemical equation for photosynthesis. Describe the three major biochemical events occurring during this process.",
+                    "marks": 5,
+                    "exemplar": "Equation: 6CO₂ + 12H₂O ➔ C₆H₁₂O₆ + 6O₂ + 6H₂O (in presence of Sunlight & Chlorophyll).\nMajor Events: 1) Absorption of light energy by chlorophyll pigments. 2) Conversion of light energy into chemical energy and photolysis of water molecules into hydrogen and oxygen. 3) Reduction of carbon dioxide into carbohydrates (glucose) through light-independent enzymatic reactions.",
+                    "avg_ans": "6CO2 + 12H2O gives C6H12O6 + 6O2 + 6H2O in sunlight and chlorophyll. Chlorophyll absorbs light, water splits into hydrogen and oxygen, and CO2 is reduced to glucose.",
+                    "keywords": ["photosynthesis", "6co2", "c6h12o6", "chlorophyll", "sunlight", "photolysis", "water", "reduction", "carbohydrates"]
+                },
+                {
+                    "id": "q2_b10",
+                    "text": "Explain the physiological mechanism of opening and closing of stomata regulated by guard cells.",
+                    "marks": 3,
+                    "exemplar": "Guard cells regulate stomatal pores through turgor changes. When water enters guard cells (endosmosis), they swell, and their curved outer thin walls pull the inner thick elastic walls outward, opening the pore. When guard cells lose water (exosmosis), they shrink and become flaccid, causing the pore to close.",
+                    "avg_ans": "When water enters guard cells they swell and bend outward, opening stomata. When they lose water they become flaccid and pore closes.",
+                    "keywords": ["stomata", "guard cells", "turgor", "swelling", "flaccid", "endosmosis", "pore", "open", "close"]
+                },
+                {
+                    "id": "q3_b10",
+                    "text": "Describe the chemical roles of Hydrochloric Acid (HCl), Pepsin, and Bile juice in the human digestive system.",
+                    "marks": 4,
+                    "exemplar": "1) Hydrochloric Acid (Gastric glands): Creates an acidic pH (~1.5-2.0) required to activate inactive pepsinogen into active pepsin, and destroys ingested harmful microbes. 2) Pepsin: Gastric protease enzyme that digests complex dietary proteins into peptones and peptides in acidic medium. 3) Bile Juice (Liver): Contains no enzymes, but alkalinizes acidic chyme and emulsifies large fat globules into tiny droplets for lipase action.",
+                    "avg_ans": "HCl makes acidic medium and activates pepsin. Pepsin digests proteins into peptones. Bile neutralizes acid and emulsifies fats.",
+                    "keywords": ["hcl", "pepsin", "bile", "acidic", "emulsification", "fats", "proteins", "gastric", "digestion"]
+                },
+                {
+                    "id": "q4_b10",
+                    "text": "Differentiate between aerobic and anaerobic cellular respiration with respect to site, oxygen requirement, end products, and ATP yield.",
+                    "marks": 4,
+                    "exemplar": "Aerobic respiration requires oxygen, takes place in cytoplasm and mitochondria, yields CO₂, H₂O, and 36-38 ATP per glucose molecule. Anaerobic respiration occurs in absence of oxygen entirely in cytoplasm; in yeast, it yields ethanol, CO₂, and 2 ATP (alcoholic fermentation); in muscle cells during vigorous exercise, it yields lactic acid and 2 ATP causing cramps.",
+                    "avg_ans": "Aerobic uses oxygen in mitochondria producing 38 ATP, CO2 and water. Anaerobic does not use oxygen, producing 2 ATP and ethanol or lactic acid.",
+                    "keywords": ["aerobic", "anaerobic", "mitochondria", "cytoplasm", "38 atp", "2 atp", "lactic acid", "ethanol", "oxygen"]
+                },
+                {
+                    "id": "q5_b10",
+                    "text": "How are alveoli in human lungs structurally adapted to maximize the efficiency of gaseous exchange?",
+                    "marks": 4,
+                    "exemplar": "1) Immense Surface Area: Millions of balloon-like alveoli unfold to approximately 80 m² of respiratory surface. 2) Ultra-thin Respiratory Membrane: Walls are only one cell thick (squamous epithelium), minimizing diffusion distance. 3) Rich Capillary Network: Extensively surrounded by blood capillaries. 4) Moist Lining: Thin moisture film dissolves respiratory gases for rapid diffusion.",
+                    "avg_ans": "Alveoli have huge surface area, very thin one-cell walls, dense capillary network, and moist lining for fast gas exchange.",
+                    "keywords": ["alveoli", "surface area", "thin walls", "capillaries", "diffusion", "gaseous exchange", "oxygen", "moist"]
+                }
+            ]
+        },
+        {
+            "topic": "Life Processes: Double Circulation & Nephron Excretion",
+            "questions": [
+                {
+                    "id": "q1_b10_c",
+                    "text": "Why is double circulation necessary in human beings? Trace the pathway of blood flow through the four cardiac chambers.",
+                    "marks": 5,
+                    "exemplar": "Double circulation is vital because humans are warm-blooded (endothermic) and demand high energy to maintain constant body temperature; complete separation of oxygenated and deoxygenated blood maximizes oxygen delivery. Pathway: Deoxygenated blood from body ➔ Superior/Inferior Vena Cava ➔ Right Atrium ➔ Right Ventricle ➔ Pulmonary Artery ➔ Lungs (oxygenation) ➔ Pulmonary Veins ➔ Left Atrium ➔ Left Ventricle ➔ Systemic Aorta ➔ Body tissues.",
+                    "avg_ans": "Double circulation separates oxygenated and deoxygenated blood to meet high energy needs of warm-blooded humans. Blood moves Body -> Right side -> Lungs -> Left side -> Body.",
+                    "keywords": ["double circulation", "warm-blooded", "oxygenated", "deoxygenated", "right atrium", "right ventricle", "left atrium", "left ventricle", "pulmonary", "aorta"]
+                },
+                {
+                    "id": "q2_b10_c",
+                    "text": "Describe the structure and functioning of a human nephron. Distinguish between ultrafiltration and selective reabsorption.",
+                    "marks": 5,
+                    "exemplar": "Structure: A nephron consists of a cup-shaped Bowman's capsule enclosing the Glomerulus capillary tuft, followed by proximal/distal convoluted tubules and collecting duct. Functioning: 1) Ultrafiltration: High hydrostatic pressure in glomerulus forces water, glucose, amino acids, salts, and urea into Bowman's capsule as primary filtrate (180 L/day). 2) Selective Reabsorption: Along renal tubule, essential glucose, amino acids, salts, and major water are reabsorbed into surrounding capillaries. 3) Excretion: Concentrated waste liquid passes as urine (1-2 L/day).",
+                    "avg_ans": "Nephron has Bowman capsule, glomerulus, and tubules. Ultrafiltration filters blood under pressure, and selective reabsorption takes back glucose, salts and water into blood.",
+                    "keywords": ["nephron", "bowman's capsule", "glomerulus", "ultrafiltration", "selective reabsorption", "tubule", "urine", "urea", "filtration"]
+                },
+                {
+                    "id": "q3_b10_c",
+                    "text": "Differentiate between arteries, veins, and capillaries in terms of wall thickness, internal valves, and direction of blood flow.",
+                    "marks": 4,
+                    "exemplar": "1) Arteries: Thick, elastic muscular walls to withstand high blood pressure; no internal valves; carry oxygenated blood away from heart (except pulmonary artery). 2) Veins: Thin walls with wider lumen; contain semilunar valves preventing backward blood flow under low pressure; carry deoxygenated blood toward heart (except pulmonary veins). 3) Capillaries: Microscopic single-cell thick endothelial walls; enable direct diffusion of nutrients and gases between blood and tissues.",
+                    "avg_ans": "Arteries have thick elastic walls and carry blood away from heart. Veins have thin walls and valves. Capillaries are one cell thick for exchange.",
+                    "keywords": ["arteries", "veins", "capillaries", "valves", "thick walls", "pressure", "lumen", "endothelium"]
+                },
+                {
+                    "id": "q4_b10_c",
+                    "text": "Explain the mechanism of transpirational pull for the upward ascent of water and minerals in tall trees through xylem vessels.",
+                    "marks": 3,
+                    "exemplar": "Evaporation of water molecules from stomata during transpiration creates a negative hydrostatic suction pressure in leaf mesophyll cells. Due to strong cohesive forces between water molecules and adhesive forces with xylem vessel walls, a continuous, unbroken water column is pulled upward from root xylem to the topmost canopy.",
+                    "avg_ans": "Transpiration of water from leaves creates suction pressure that pulls an unbroken water column up through xylem vessels.",
+                    "keywords": ["transpirational pull", "xylem", "suction", "stomata", "cohesion", "adhesion", "water column", "ascent of sap"]
+                },
+                {
+                    "id": "q5_b10_c",
+                    "text": "What is hemodialysis? Explain how an artificial kidney works to clean metabolic toxins from patients with kidney failure.",
+                    "marks": 3,
+                    "exemplar": "Hemodialysis is an artificial purification procedure. Blood from patient's artery is cooled, treated with anticoagulant heparin, and pumped through cellophane semi-permeable tubes immersed in dialyzing fluid. Dialyzing fluid matches blood osmotic pressure but contains zero nitrogenous wastes. Urea and excess salts diffuse out of blood into dialyzing fluid by simple concentration gradient.",
+                    "avg_ans": "Hemodialysis filters blood outside body using dialyzing fluid. Wastes like urea diffuse through semipermeable tubes into fluid.",
+                    "keywords": ["hemodialysis", "artificial kidney", "semi-permeable", "dialyzing fluid", "urea", "diffusion", "heparin", "failure"]
+                }
+            ]
+        },
+        {
+            "topic": "Heredity & Mendel's Laws of Inheritance",
+            "questions": [
+                {
+                    "id": "q1_b10_h",
+                    "text": "Describe Mendel's monohybrid cross between pure tall and dwarf pea plants. State the phenotypic and genotypic ratios obtained in the F2 generation.",
+                    "marks": 5,
+                    "exemplar": "Parents: Pure Tall (TT) × Pure Dwarf (tt). Gametes: T and t. F1 Generation: All heterozygous Tall (Tt). When F1 is self-pollinated (Tt × Tt): Gametes T, t. F2 Generation produces: TT (Tall), Tt (Tall), Tt (Tall), tt (Dwarf).\nPhenotypic Ratio: 3 Tall : 1 Dwarf (3:1).\nGenotypic Ratio: 1 TT : 2 Tt : 1 tt (1:2:1).",
+                    "avg_ans": "Cross TT with tt gives all Tt tall in F1. Selfing F1 gives 3 tall : 1 dwarf phenotypic ratio and 1 TT : 2 Tt : 1 tt genotypic ratio in F2.",
+                    "keywords": ["monohybrid", "mendel", "tt", "tt", "phenotypic ratio", "genotypic ratio", "3:1", "1:2:1", "f1", "f2"]
+                },
+                {
+                    "id": "q2_b10_h",
+                    "text": "Explain the biological mechanism of sex determination in human beings. Why is the father genetically responsible for the child's sex?",
+                    "marks": 4,
+                    "exemplar": "Humans possess 23 pairs of chromosomes, with 1 pair of sex chromosomes. Females have homogametic XX sex chromosomes, producing only X ova. Males have heterogametic XY chromosomes, producing 50% X-bearing sperms and 50% Y-bearing sperms. If an X sperm fertilizes the ovum (XX), a female child develops. If a Y sperm fertilizes the ovum (XY), a male child develops. Thus, the father's sperm chromosome solely determines the child's sex.",
+                    "avg_ans": "Females are XX and produce X eggs. Males are XY producing 50% X and 50% Y sperm. If X sperm fertilizes egg, girl is born; if Y sperm, boy is born. Father determines sex.",
+                    "keywords": ["sex determination", "xx", "xy", "sperm", "ovum", "chromosome", "heterogametic", "father", "50%"]
+                },
+                {
+                    "id": "q3_b10_h",
+                    "text": "State: (a) Mendel's Law of Segregation (b) Mendel's Law of Independent Assortment.",
+                    "marks": 4,
+                    "exemplar": "(a) Law of Segregation: During gamete formation, the two alleles for a trait separate from each other, so that each gamete carries only one allele for each gene. (b) Law of Independent Assortment: When two pairs of traits are combined in a dihybrid cross, the segregation of one pair of characters is completely independent of the other pair during gamete formation (yielding 9:3:3:1 ratio).",
+                    "avg_ans": "Law of segregation says allele pairs separate into gametes. Law of independent assortment says different traits inherit independently.",
+                    "keywords": ["law of segregation", "independent assortment", "alleles", "gamete", "dihybrid", "9:3:3:1", "traits"]
+                },
+                {
+                    "id": "q4_b10_h",
+                    "text": "Differentiate between dominant and recessive traits giving an example from Mendel's pea plant experiments.",
+                    "marks": 3,
+                    "exemplar": "A dominant trait expresses itself in both homozygous (TT) and heterozygous (Tt) conditions and masks the other trait (e.g. Tall plant height, Purple flowers). A recessive trait expresses only in homozygous condition (tt) in absence of dominant allele (e.g. Dwarf plant height, White flowers).",
+                    "avg_ans": "Dominant trait expresses even with one allele like tall TT or Tt. Recessive expresses only when homozygous like dwarf tt.",
+                    "keywords": ["dominant", "recessive", "homozygous", "heterozygous", "tall", "dwarf", "expresses", "allele"]
+                },
+                {
+                    "id": "q5_b10_h",
+                    "text": "How do genes control the expression of traits in living organisms? Explain the molecular pathway from DNA to observable characteristic.",
+                    "marks": 4,
+                    "exemplar": "A section of DNA called a gene provides instructions for synthesizing a specific protein/enzyme. The enzyme catalyzes a biochemical reaction producing a specific product (such as growth hormone). If the gene functions efficiently, sufficient hormone is produced, resulting in tall height. An altered gene produces an inefficient enzyme, leading to less hormone and dwarf stature.",
+                    "avg_ans": "Genes are sections of DNA that code for proteins and enzymes. Enzymes control biochemical reactions like growth hormone that determine traits.",
+                    "keywords": ["gene", "dna", "protein", "enzyme", "hormone", "expression", "trait", "biochemical"]
+                }
+            ]
+        }
+    ]
+
     return qb
 
 def get_question_set(subject: str, student_class: int, custom_topic: str = "", set_index: int = 0):

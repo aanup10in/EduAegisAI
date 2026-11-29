@@ -68,7 +68,7 @@ RAW_COMPETITIVE_EXAMS = [
         "short_name": "SOF NSO (Level 1 & 2)",
         "scope": "Worldwide (Global)",
         "subject": "Physics",
-        "secondary_subjects": ["Chemistry", "Integrated Science"],
+        "secondary_subjects": ["Chemistry", "Biology", "Integrated Science"],
         "conducting_body": "Science Olympiad Foundation (SOF) — Operating across 30+ Countries",
         "classes": [8, 9, 10],
         "age_limit": "Regular enrolled school students in Classes 1–12",
@@ -389,6 +389,35 @@ RAW_COMPETITIVE_EXAMS = [
         "badge_color": "#92400E",
         "badge_bg": "#FEF3C7",
         "importance": "Govt of India Recognized Talent Search"
+    },
+    # -------------------------------------------------------------------------
+    # TERI GREEN OLYMPIAD (Ecology, Life Sciences & Environmental Biology)
+    # -------------------------------------------------------------------------
+    {
+        "id": "teri_green_olympiad",
+        "name": "TERI GREEN Olympiad (Environment, Life Sciences & Biodiversity)",
+        "short_name": "TERI Green Olympiad",
+        "scope": "Worldwide (Global)",
+        "subject": "Biology",
+        "secondary_subjects": ["Environmental Sciences", "Integrated Science"],
+        "conducting_body": "The Energy and Resources Institute (TERI) & Ministry of Environment",
+        "classes": [8, 9, 10],
+        "age_limit": "Enrolled students in secondary grades (Classes 8–10)",
+        "milestones": [
+            {"label": "Slot 1 (Schools)", "month": 10, "day": 16, "timing": "10:00 AM – 11:00 AM IST"},
+            {"label": "Slot 2 (Individual / Overseas)", "month": 11, "day": 20, "timing": "2:00 PM – 3:00 PM IST"}
+        ],
+        "registration_window_template": "July 15 – September 15",
+        "mode": "Online Computer-Based Assessment / School Center",
+        "fee": "₹200 per student",
+        "pattern": "50 Multiple-Choice Questions (60 Minutes). No negative marking. Tests Cell Biology, Ecology, Resource Management, and Life Processes.",
+        "syllabus": "Cellular Biology, Plant Tissues, Sustainable Agriculture, Biosphere Reserves, and Global Biodiversity conventions.",
+        "stage_info": "National & International ranking certificates with medals for top 1% meritorious scholars worldwide.",
+        "official_url": "https://www.teriin.org/olympiad/",
+        "portal_label": "Official TERI Green Olympiad Portal",
+        "badge_color": "#065F46",
+        "badge_bg": "#D1FAE5",
+        "importance": "Ministry of Education & UNESCO Endorsed"
     }
 ]
 
@@ -538,6 +567,8 @@ def get_upcoming_competitive_exams(
             if "chem" in subj_clean:
                 match = primary_match or secondary_match or ("science" in raw["subject"].lower())
             elif "phys" in subj_clean:
+                match = primary_match or secondary_match or ("science" in raw["subject"].lower())
+            elif "bio" in subj_clean:
                 match = primary_match or secondary_match or ("science" in raw["subject"].lower())
             elif "math" in subj_clean:
                 match = primary_match or secondary_match

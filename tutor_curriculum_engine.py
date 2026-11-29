@@ -820,6 +820,279 @@ def get_comprehensive_tutor_lesson(active_topic: str, subject: str = "Physics", 
             )
         }
 
+
+    # =========================================================================
+    # BIOLOGY LESSONS (CLASSES 8, 9, 10)
+    # =========================================================================
+
+    # 1. THE FUNDAMENTAL UNIT OF LIFE (CELL ORGANELLES & OSMOSIS)
+    elif any(k in top_clean for k in ["fundamental unit of life", "cell organelle", "osmosis", "plasmolysis", "cell: structure", "cell structure"]):
+        return {
+            "topic": "The Fundamental Unit of Life: Cell Organelles & Osmosis",
+            "subject": "Biology",
+            "definition": (
+                "The Cell is the fundamental structural, functional, and biological unit of all living organisms. "
+                "The plasma membrane is a selectively permeable phospholipid bilayer regulating the passage of substances "
+                "via diffusion and osmosis (net movement of water from higher water potential to lower water potential)."
+            ),
+            "formulas": [
+                "Water Potential Gradient: Ψ_w = Ψ_s + Ψ_p",
+                "Osmotic Dynamics: Hypotonic (Endosmosis ➔ Turgid/Burst), Hypertonic (Exosmosis ➔ Plasmolysis), Isotonic (Equilibrium)",
+                "Cellular Energy Currency: ATP (Adenosine Triphosphate), produced in Mitochondria: Glucose + 6O₂ ➔ 6CO₂ + 6H₂O + 38 ATP",
+                "Cell Wall Composition: Cellulose, Hemicellulose, and Pectin (providing tensile turgor rigidity)"
+            ],
+            "explanation": (
+                "### 1. The Living Eukaryotic Cell: An Autonomous Metropolitan City\n"
+                "In biology, every living cell functions like a coordinated, high-efficiency metropolitan hub:\n"
+                "- **The Nucleus (City Hall & Library)**: Enclosed by a double membrane with nuclear pores, containing DNA chromatin fibers that encode all cellular blueprints.\n"
+                "- **Mitochondria (Power Plants)**: Double-membraned organelles with deeply folded inner cristae housing ATP synthase complexes that generate ATP via cellular respiration.\n"
+                "- **Endoplasmic Reticulum (Industrial Corridors)**: Rough ER (studded with ribosomes) synthesizes structural and secretory proteins; Smooth ER synthesizes vital lipids and detoxifies chemical drugs.\n"
+                "- **Golgi Apparatus (Packaging & Export Logistics)**: Flattened parallel cisternae that chemically modify, package, and dispatch macromolecules in membrane-bound vesicles.\n"
+                "- **Lysosomes (Waste Demolition Squads)**: Membrane-bound spheres containing hydrolytic digestive enzymes capable of digesting worn-out organelles (hence 'suicide bags').\n\n"
+                "### 2. Physical Mechanism of Osmosis & Turgor Pressure\n"
+                "Osmosis is the specialized passive diffusion of solvent (water) across a selectively permeable membrane:\n"
+                "1. **Hypotonic External Solution**: External water concentration is higher than inside the cell. Water rushes inward (*Endosmosis*). Animal cells swell and lyse (burst), but plant cells develop internal turgor pressure pressing against the rigid cellulose cell wall without bursting.\n"
+                "2. **Hypertonic External Solution**: External solute concentration is higher. Water exits the cell (*Exosmosis*). In plant cells, the inner protoplast shrinks away from the cell wall in a dramatic process called **Plasmolysis**.\n"
+                "3. **Isotonic Solution**: Equal concentrations; net water flux is zero, maintaining cell volume equilibrium."
+            ),
+            "analogies": [
+                "Raisins Swelling in Pure Water: Placing dried wrinkled raisins in water causes endosmosis, plumping them up into swollen grapes within hours.",
+                "Salt on Cucumbers: Sprinkling salt on freshly sliced cucumbers creates a hypertonic exterior, drawing out water by exosmosis within minutes.",
+                "Cell Organelles as a High-Tech Factory: Ribosomes are the manufacturing assembly lines, Golgi is FedEx packaging, and Mitochondria are the uninterrupted electrical generators."
+            ],
+            "pitfalls": [
+                "Never confuse Diffusion (general solute/gas movement) with Osmosis (strictly solvent/water movement across a selectively permeable membrane).",
+                "Do not state that animal cells undergo plasmolysis; animal cells lack a rigid cell wall, so they undergo crenation/shrinkage, not plasmolysis.",
+                "Remember that mitochondria and chloroplasts have their own circular DNA and 70S ribosomes, enabling semi-autonomous protein synthesis!"
+            ],
+            "board_tips": [
+                "Step 1: Define selectively permeable membrane: 'A membrane that permits entry/exit of only specific substances while blocking others.' (1 Mark)",
+                "Step 2: Differentiate endosmosis vs exosmosis using hypotonic vs hypertonic definitions. (2 Marks)",
+                "Step 3: State the exact reason why lysosomes are called suicide bags (hydrolytic digestive enzymes). (1 Mark)",
+                "Step 4: Draw a neat labeled plant cell showing cell wall, large central vacuole, and chloroplasts. (1 Mark)"
+            ],
+            "audio_text": (
+                "Namaste and welcome students! Today let us master the fundamental unit of life—the cell. "
+                "The cell is the structural and functional unit of all living organisms. "
+                "The plasma membrane is selectively permeable, allowing essential water and nutrients to pass while blocking toxins. "
+                "Through osmosis, water moves from high water potential to low water potential. "
+                "In hypotonic water, plant cells swell and develop turgor pressure against their rigid cellulose cell wall. "
+                "Inside the cell, mitochondria generate ATP energy, while lysosomes contain powerful digestive enzymes. "
+                "Always remember these organelle functions and draw clear labeled diagrams for full marks in your board exams!"
+            )
+        }
+
+    # 2. TISSUES: PLANT & ANIMAL TISSUES
+    elif any(k in top_clean for k in ["tissue", "xylem", "phloem", "meristem", "epithelial", "connective", "muscular", "neuron"]):
+        return {
+            "topic": "Tissues: Plant & Animal Tissues (Xylem, Phloem, Muscular & Nervous)",
+            "subject": "Biology",
+            "definition": (
+                "A Tissue is an organized cluster of structurally similar cells originating from a common embryological source "
+                "that work synergistically to execute a specialized biological function. "
+                "Plants have meristematic and permanent (simple & complex) tissues; animals possess epithelial, connective, muscular, and nervous tissues."
+            ),
+            "formulas": [
+                "Plant Vascular Tissues: Xylem (Tracheids + Vessels + Parenchyma + Fibres) ➔ Unidirectional Water Transport",
+                "Phloem Translocation: (Sieve Tubes + Companion Cells + Parenchyma + Fibres) ➔ Bidirectional Sucrose Translocation (ATP-dependent)",
+                "Nervous Impulse Conduction: Dendrite ➔ Cyton (Cell Body) ➔ Axon ➔ Nerve Ending ➔ Synapse (Neurotransmitter diffusion)"
+            ],
+            "explanation": (
+                "### 1. Evolutionary Divergence: Why Plant and Animal Tissues Differ\n"
+                "- **Plants are Stationary (Sessile)**: They do not consume energy for locomotion. Consequently, most mature plant tissues (such as sclerenchyma and xylem vessels) are composed of dead, lignified cells providing mechanical load support.\n"
+                "- **Animals are Motile**: Animals must actively forage, evade predators, and seek shelter. Hence, animal tissues are predominantly living, requiring high metabolic rates, contractile actin-myosin filaments (muscle), and rapid electrical conductivity (nerves).\n\n"
+                "### 2. Complex Vascular Tissues in Plants\n"
+                "1. **Xylem**: Functions as an uninterrupted vertical hydraulic pipeline. Tracheids and vessels are hollow, dead tubes with lignified walls that transport water and dissolved nitrates upward via negative transpirational pull.\n"
+                "2. **Phloem**: Translocates manufactured photosynthetic sucrose from source leaves to sink storage organs (roots, fruits). Sieve tubes lack nuclei and depend on metabolic companion cells, using ATP to generate osmotic pressure for bidirectional translocation.\n\n"
+                "### 3. Animal Tissue Architecture\n"
+                "- **Epithelial Tissue**: Tightly packed protective sheets covering body surfaces and cavity linings (squamous, cuboidal, columnar, ciliated).\n"
+                "- **Connective Tissue**: Cells embedded in an extensive extracellular matrix, including fluid blood (plasma, RBCs, WBCs, platelets), rigid bone, and flexible cartilage.\n"
+                "- **Muscular Tissue**: Striated (skeletal, voluntary), Smooth (visceral organs, involuntary), and Cardiac (branched heart muscle with rhythmic intercalated discs).\n"
+                "- **Nervous Tissue**: Specialized neurons with dendritic antennae, elongated axons, and synaptic junctions that transmit electrical nerve impulses across the body."
+            ),
+            "analogies": [
+                "Xylem as Skyscraper Water Plumbing: A one-way pipe system pulling water from ground basements to the top penthouse leaves.",
+                "Phloem as a Two-Way Delivery Network: Food dispatched both downward to root storage cellars and upward to blooming fruit buds.",
+                "Neurons as High-Speed Fiber-Optic Cables: Carrying binary electrical signals between your brain and muscle effectors."
+            ],
+            "pitfalls": [
+                "Never assume that xylem and phloem transport substances in the same direction; xylem is strictly unidirectional, phloem is bidirectional.",
+                "Do not confuse tendons (connecting muscle to bone) with ligaments (connecting bone to bone).",
+                "Remember that mature mammalian RBCs and plant sieve tube elements lack nuclei to maximize internal transport volume!"
+            ],
+            "board_tips": [
+                "Step 1: State four components of xylem and four of phloem with their living/dead status. (2 Marks)",
+                "Step 2: Clearly describe the bidirectional translocation mechanism in phloem using ATP. (1 Mark)",
+                "Step 3: Draw a neat labeled diagram of a multipolar neuron showing dendrite, cyton, axon, myelin sheath, and synapse. (2 Marks)"
+            ],
+            "audio_text": (
+                "Welcome students! Today let us master the histology of plant and animal tissues. "
+                "Tissues are groups of similar cells performing a specialized function. "
+                "In plants, xylem transports water and minerals upward unidirectionally, while phloem translocates sucrose bidirectionally. "
+                "In animals, nervous tissue uses specialized neurons with axons and dendrites to conduct electrical nerve impulses. "
+                "Master the differences between striated, smooth, and cardiac muscles to score full marks in your exams!"
+            )
+        }
+
+    # 3. LIFE PROCESSES: NUTRITION & PHOTOSYNTHESIS
+    elif any(k in top_clean for k in ["life processes: nutrition", "photosynthesis", "respiration", "digestive system", "autotrophic", "alveoli"]):
+        return {
+            "topic": "Life Processes: Nutrition, Photosynthesis & Cellular Respiration",
+            "subject": "Biology",
+            "definition": (
+                "Life Processes are the fundamental biological activities executed by living organisms to sustain metabolic homeostasis, "
+                "repair damaged tissues, and sustain life. "
+                "Photosynthesis is autotrophic carbon fixation converting sunlight into glucose; respiration is catabolic oxidation of glucose yielding ATP."
+            ),
+            "formulas": [
+                "Photosynthesis: 6CO₂ + 12H₂O ➔ C₆H₁₂O₆ + 6O₂ + 6H₂O (in presence of Sunlight & Chlorophyll)",
+                "Aerobic Respiration: C₆H₁₂O₆ + 6O₂ ➔ 6CO₂ + 6H₂O + 38 ATP (Mitochondria)",
+                "Anaerobic Respiration (Yeast Fermentation): C₆H₁₂O₆ ➔ 2 C₂H₅OH + 2 CO₂ + 2 ATP",
+                "Anaerobic Muscle Fatigue: C₆H₁₂O₆ ➔ 2 Lactic Acid + 2 ATP (accumulates in muscle fibers)"
+            ],
+            "explanation": (
+                "### 1. Autotrophic Nutrition: Biochemical Stages of Photosynthesis\n"
+                "Photosynthesis takes place within leaf chloroplasts through three distinct biochemical events:\n"
+                "1. **Light Absorption**: Chlorophyll pigments located in thylakoid membranes absorb photon energy.\n"
+                "2. **Photolysis of Water**: Absorbed light energy splits water molecules ($2H_2O \rightarrow 4H^+ + 4e^- + O_2$), liberating oxygen as a vital byproduct and converting solar energy into chemical ATP and NADPH.\n"
+                "3. **Carbon Dioxide Reduction**: In the stroma, $CO_2$ is reduced to glucose carbohydrates ($C_6H_{12}O_6$) via enzyme-catalyzed light-independent dark reactions (Calvin cycle).\n\n"
+                "### 2. Human Alimentary Canal: Chemical Enzymatic Digestion\n"
+                "- **Oral Mouth**: Salivary amylase breaks down complex starches into maltose disaccharides at neutral pH 6.8.\n"
+                "- **Stomach**: Gastric glands secrete Hydrochloric Acid ($HCl$, creating acidic pH 1.5-2.0 to destroy pathogens and activate pepsin), Pepsin (digesting dietary proteins into peptones), and protective Mucus.\n"
+                "- **Small Intestine**: The primary site of complete digestion. Bile juice from the liver alkalinizes the acidic chyme and emulsifies large fat globules into micro-droplets. Pancreatic juice supplies trypsin (proteins) and lipase (fats). Intestinal brush-border villi with microvilli dramatically expand absorptive surface area.\n\n"
+                "### 3. Cellular Respiration & ATP Energy Currency\n"
+                "Glycolysis in cytoplasm splits 6-carbon glucose into two 3-carbon pyruvate molecules without oxygen. In aerobic conditions, pyruvate enters mitochondria for the Krebs cycle, generating 38 ATP molecules per glucose."
+            ),
+            "analogies": [
+                "Photosynthesis as a Solar-Powered Food Factory: Trapping sunlight photons to assemble carbon blocks into sugar batteries.",
+                "Emulsification of Fats like Dishwashing Detergent: Bile breaks giant greasy oil slicks into tiny water-soluble droplets so enzymes can digest them.",
+                "Alveoli in Lungs like a Microscopic Surface Sponge: Spreading out to the area of an entire tennis court for lightning-fast oxygen diffusion."
+            ],
+            "pitfalls": [
+                "Never write that plants breathe in carbon dioxide and breathe out oxygen; respiration in plants ALWAYS consumes $O_2$ and releases $CO_2$, day and night!",
+                "Do not state that bile juice contains digestive enzymes; bile contains zero enzymes, functioning purely via mechanical emulsification and pH neutralization.",
+                "Remember that anaerobic respiration in human muscle fibers produces lactic acid (not alcohol), which causes painful muscle cramps during heavy sprints."
+            ],
+            "board_tips": [
+                "Step 1: Write the balanced chemical equation for photosynthesis with chlorophyll and sunlight written over the arrow. (1 Mark)",
+                "Step 2: List the three distinct steps of photosynthesis: light absorption, water photolysis, and $CO_2$ reduction. (2 Marks)",
+                "Step 3: Describe the chemical roles of HCl, pepsin, and mucus in the human stomach. (1.5 Marks)",
+                "Step 4: Differentiate aerobic (38 ATP in mitochondria) vs anaerobic respiration (2 ATP, lactic acid/ethanol). (1.5 Marks)"
+            ],
+            "audio_text": (
+                "Namaste students! Today let us master Life Processes: nutrition and respiration. "
+                "Photosynthesis converts carbon dioxide and water into glucose and oxygen in the presence of chlorophyll and sunlight. "
+                "In human digestion, saliva begins starch breakdown, stomach acid activates protein-digesting pepsin, and liver bile emulsifies fats. "
+                "In respiration, aerobic cellular respiration breaks down glucose in mitochondria to yield 38 ATP molecules. "
+                "Remember the balanced chemical equations and digestive enzyme pathways for top marks in your board exams!"
+            )
+        }
+
+    # 4. LIFE PROCESSES: DOUBLE CIRCULATION & NEPHRON EXCRETION
+    elif any(k in top_clean for k in ["double circulation", "nephron", "excretion", "human heart", "kidney", "dialysis"]):
+        return {
+            "topic": "Life Processes: Double Circulation & Nephron Excretion",
+            "subject": "Biology",
+            "definition": (
+                "Double Circulation is the circulatory mechanism where blood traverses the four-chambered heart twice during one complete systemic cycle "
+                "(Pulmonary and Systemic circuits), preventing oxygenated and deoxygenated blood from mixing. "
+                "Excretion is the biological removal of toxic nitrogenous metabolic wastes (urea) achieved by millions of microscopic nephrons in the kidneys."
+            ),
+            "formulas": [
+                "Cardiac Blood Route: Body ➔ Vena Cava ➔ Right Atrium ➔ Right Ventricle ➔ Pulmonary Artery ➔ Lungs ➔ Pulmonary Veins ➔ Left Atrium ➔ Left Ventricle ➔ Aorta ➔ Body",
+                "Urine Formation: Initial Glomerular Filtrate (~180 L/day) ➔ Tubular Reabsorption of Glucose, Amino Acids & 99% Water ➔ Final Excreted Urine (1.5 L/day)",
+                "Blood Pressure Metric: Normal Systolic / Diastolic = 120 / 80 mmHg (measured using Sphygmomanometer)"
+            ],
+            "explanation": (
+                "### 1. The Anatomy of Double Circulation in Humans\n"
+                "Humans are warm-blooded (endothermic) organisms requiring huge amounts of cellular ATP energy to maintain a constant internal core body temperature of 37°C. "
+                "This high metabolic demand requires maximum oxygen delivery efficiency:\n"
+                "1. **Pulmonary Circuit**: Deoxygenated blood from body tissues gathers in the Right Atrium and passes through the tricuspid valve into the muscular Right Ventricle, which pumps it via Pulmonary Arteries to lung alveoli for carbon dioxide release and oxygen uptake.\n"
+                "2. **Systemic Circuit**: Freshly oxygenated blood returns via Pulmonary Veins into the Left Atrium, passes through the bicuspid (mitral) valve into the thick-walled Left Ventricle, and is propelled under high pressure through the systemic Aorta to nourish the brain, vital organs, and limbs.\n\n"
+                "### 2. Nephron: The Microscopic Ultrafiltration Engine\n"
+                "Each human kidney contains approximately 1.2 million structural filtration units called **Nephrons**:\n"
+                "- **Glomerular Ultrafiltration**: Blood enters via wide afferent arteriole into the high-pressure knot of capillaries called the Glomerulus inside the cup-shaped Bowman's capsule. High hydrostatic blood pressure forces small molecules (water, glucose, amino acids, urea, mineral salts) across the fenestrated podocyte barrier into the renal tubule, generating ~180 liters of primary filtrate daily.\n"
+                "- **Selective Tubular Reabsorption**: As primary filtrate courses through the Proximal Convoluted Tubule (PCT) and Loop of Henle, 100% of vital glucose, amino acids, and 99% of filtered water are selectively reabsorbed back into surrounding peritubular capillaries.\n"
+                "- **Tubular Secretion & Urine Excretion**: Excess ions and urea pass into collecting ducts as concentrated urine (1 to 1.5 L/day), routed via ureters to the urinary bladder."
+            ),
+            "analogies": [
+                "Double Circulation like a Dual-Loop Race Track: Pit-stop loop to the oxygen station (lungs), followed by the grand championship delivery loop to the city (body tissues).",
+                "Nephron Ultrafiltration like a Kitchen Colander: Catching large marbles (blood cells and proteins) while letting water, sugar, and waste broth drain through to be sorted.",
+                "Left Ventricle as a Heavy-Duty Firefighter Pump: Its muscular wall is three times thicker than the right ventricle to propel blood all the way from head to toes."
+            ],
+            "pitfalls": [
+                "Never write that the right side of the heart pumps oxygenated blood; the Right side handles deoxygenated blood, Left handles oxygenated blood!",
+                "Do not confuse the Pulmonary Artery (carries deoxygenated blood) with the Pulmonary Vein (carries oxygenated blood)—they are the famous exceptions to the rule.",
+                "Remember that normal urine should contain zero glucose; presence of glucose in urine indicates diabetes mellitus due to insulin deficiency."
+            ],
+            "board_tips": [
+                "Step 1: State why double circulation is necessary for warm-blooded animals (prevents mixing of oxygenated and deoxygenated blood). (1.5 Marks)",
+                "Step 2: Trace the full sequential pathway of blood flow through all four chambers and major vessels. (2 Marks)",
+                "Step 3: Define nephron ultrafiltration under glomerular blood pressure vs selective reabsorption of glucose in PCT. (1.5 Marks)"
+            ],
+            "audio_text": (
+                "Welcome students! Today let us master Double Circulation and Nephron Excretion. "
+                "In double circulation, blood passes through the heart twice during each complete cycle. "
+                "The right ventricle pumps blood to lungs via pulmonary arteries, and the left ventricle pumps oxygenated blood to the body through the aorta. "
+                "In excretion, nephrons filter blood in the glomerulus under pressure, and selectively reabsorb glucose, amino acids, and water in the tubules. "
+                "Always label the four heart chambers and nephron structures accurately for full marks in your board exams!"
+            )
+        }
+
+    # 5. HEREDITY & MENDEL'S LAWS OF INHERITANCE
+    elif any(k in top_clean for k in ["heredity", "mendel", "genetics", "monohybrid", "dihybrid", "sex determination", "chromosome"]):
+        return {
+            "topic": "Heredity and Mendel's Laws of Inheritance",
+            "subject": "Biology",
+            "definition": (
+                "Heredity is the biological transmission of genetically determined physical and physiological traits from parents to offspring. "
+                "Gregor Johann Mendel formulated the fundamental laws of inheritance through empirical hybrid crosses with garden pea plants (*Pisum sativum*)."
+            ),
+            "formulas": [
+                "Monohybrid Cross F2 Ratios: Phenotypic Ratio = 3 : 1 (Tall : Dwarf) | Genotypic Ratio = 1 TT : 2 Tt : 1 tt (1 : 2 : 1)",
+                "Dihybrid Cross F2 Ratio: 9 : 3 : 3 : 3 : 1 (Round Yellow : Round Green : Wrinkled Yellow : Wrinkled Green)",
+                "Sex Determination: Female = 44 + XX (Homogametic, all X ova) | Male = 44 + XY (Heterogametic, 50% X + 50% Y sperms)"
+            ],
+            "explanation": (
+                "### 1. Mendel's Experimental Method with *Pisum sativum*\n"
+                "Mendel selected garden peas because they had distinct observable contrasting traits (Tall/Dwarf, Purple/White flowers, Round/Wrinkled seeds), "
+                "a short life cycle, self-pollinating flowers, and produced numerous offspring per cross.\n\n"
+                "### 2. The Monohybrid Cross & Law of Segregation\n"
+                "Mendel crossed pure-breeding Tall ($TT$) and Dwarf ($tt$) plants:\n"
+                "- **F1 Generation**: All offspring were heterozygous Tall ($Tt$). The dwarf trait did not disappear; it was merely masked by the dominant allele.\n"
+                "- **F2 Generation (Selfing $Tt \times Tt$)**: Yielded 75% Tall and 25% Dwarf plants (Phenotypic ratio 3:1). Genotypic analysis revealed 25% homozygous tall ($TT$), 50% heterozygous tall ($Tt$), and 25% homozygous dwarf ($tt$), proving a 1:2:1 ratio.\n"
+                "- **Law of Segregation**: During gametogenesis (meiosis), allele pairs separate so that each gamete carries only one allele for each gene.\n\n"
+                "### 3. Chromosomal Mechanism of Human Sex Determination\n"
+                "Humans possess 46 chromosomes (23 homologous pairs). 22 pairs are non-sex autosomes governing somatic traits, and the 23rd pair are sex chromosomes:\n"
+                "- Females possess two homologous **X chromosomes ($XX$)**. All maternal ova carry one X chromosome.\n"
+                "- Males possess one **X and one truncated Y chromosome ($XY$)**. 50% of paternal sperms carry an X chromosome, and 50% carry a Y chromosome.\n"
+                "- Fertilization by an X-sperm produces an $XX$ zygote (female child); fertilization by a Y-sperm produces an $XY$ zygote (male child). "
+                "Thus, the biological sex of the child is determined purely by the paternal sperm with an exact 50% statistical probability."
+            ),
+            "analogies": [
+                "Dominant and Recessive Alleles as Volume Knobs: A dominant allele plays music at full volume; a recessive allele is whispering. If both are present (Tt), you only hear the loud dominant tune!",
+                "Sex Determination like Drawing a Coin from Father's Bag: Mother always hands you a silver coin (X). Father holds a bag with equal silver (X) and gold (Y) coins. His draw determines the outcome."
+            ],
+            "pitfalls": [
+                "Never blame mothers for giving birth to female children; biologically and genetically, the father's heterogametic sperm determines the sex of the child.",
+                "Do not confuse Phenotypic ratio (observable appearance: 3:1) with Genotypic ratio (genetic allele composition: 1:2:1).",
+                "Remember that acquired traits (like muscle building or scars) alter only somatic cells and are NEVER inherited by progeny."
+            ],
+            "board_tips": [
+                "Step 1: Draw the Punnett square for a monohybrid cross showing parental genotypes, gametes, F1, and F2 generation. (2 Marks)",
+                "Step 2: Explicitly write: 'Phenotypic ratio = 3:1' and 'Genotypic ratio = 1:2:1'. (1 Mark)",
+                "Step 3: State Mendel's Law of Segregation clearly. (1 Mark)",
+                "Step 4: Draw the human sex determination genetic cross chart showing XX mother and XY father with 50% probability. (1 Mark)"
+            ],
+            "audio_text": (
+                "Welcome students! Today let us master heredity and Mendel's laws of genetics. "
+                "Gregor Mendel crossed pure tall and dwarf pea plants. In the F2 generation, he obtained a phenotypic ratio of 3 tall to 1 dwarf, and a genotypic ratio of 1 TT to 2 Tt to 1 tt. "
+                "This proves the Law of Segregation: alleles separate during gamete formation. "
+                "In human sex determination, females are XX and males are XY. Father's sperm carrying either X or Y chromosome determines the child's sex with an exact 50 percent probability. "
+                "Draw neat Punnett squares and state ratios clearly for full marks in your board examinations!"
+            )
+        }
+
     # DYNAMIC FALLBACK / CUSTOM TOPIC / INGESTED CONTENT
     else:
         topic_title = active_topic.strip() if active_topic and active_topic.strip() else f"Fundamental Concepts in {subject}"
