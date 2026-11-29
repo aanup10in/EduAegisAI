@@ -4912,7 +4912,14 @@ if tab_references is not None:
             st.markdown(banner_comp_html, unsafe_allow_html=True)
 
         # Real-Time Internet Sync Status Bar & Live Checking
-        today_dt = date.today()
+        try:
+            today_dt = date.today()
+        except Exception:
+            try:
+                today_dt = datetime.now().date()
+            except Exception:
+                import datetime as _dt
+                today_dt = _dt.date.today()
         today_str = today_dt.strftime("%B %d, %Y")
 
         if "exams_synced_at" not in st.session_state:
