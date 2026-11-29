@@ -27,6 +27,313 @@ import {
 } from "lucide-react";
 import { CURRICULUM_DATA, AVAILABLE_BOARDS, Subject, Chapter, ConceptDetail } from "@/lib/curriculum";
 
+// 3D Spatial Interactive Explorer Component (Client-Side WebGL / 3D Canvas)
+const Interactive3DViewer: React.FC<{ topic: string }> = ({ topic }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [isSpinning, setIsSpinning] = useState(true);
+  const [zoom, setZoom] = useState(1.0);
+  const isDraggingRef = useRef(false);
+  const lastMouseRef = useRef({ x: 0, y: 0 });
+  const rotRef = useRef({ x: 0.35, y: -0.55 });
+  const isSpinningRef = useRef(true);
+  const zoomRef = useRef(1.0);
+
+  useEffect(() => {
+    isSpinningRef.current = isSpinning;
+  }, [isSpinning]);
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let animId: number;
+    let tick = 0;
+
+    const render = () => {
+      tick += 0.03;
+      if (isSpinningRef.current && !isDraggingRef.current) {
+        rotRef.current.y += 0.008;
+      }
+      const rX = rotRef.current.x;
+      const rY = rotRef.current.y;
+      const zScale = zoomRef.current;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const project = (p: { x: number; y: number; z: number }) => {
+        const cosY = Math.cos(rY), sinY = Math.sin(rY);
+        const x1 = p.x * cosY + p.z * sinY;
+        const z1 = -p.x * sinY + p.z * cosY;
+
+        const cosX = Math.cos(rX), sinX = Math.sin(rX);
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = p.y * sinX + z1 * cosX;
+
+        const d = 380;
+        const scale = (d / (d + z2)) * zScale;
+        return {
+          x: canvas.width / 2 + x1 * scale,
+          y: canvas.height / 2 - y2 * scale,
+          z: z2,
+          scale: scale,
+        };
+      };
+
+      const topLower = topic.toLowerCase();
+
+      if (topLower.includes("evaporat") || topLower.includes("matter")) {
+        // H2O Molecular Model in 3D
+        const bondLen = 65;
+        const thetaHalf = (104.5 / 2) * Math.PI / 180;
+        const oPos = { x: 0, y: 15, z: 0 };
+        const h1Pos = { x: -bondLen * Math.sin(thetaHalf), y: 15 - bondLen * Math.cos(thetaHalf), z: 0 };
+        const h2Pos = { x: bondLen * Math.sin(thetaHalf), y: 15 - bondLen * Math.cos(thetaHalf), z: 0 };
+
+        // Escaping Vapor Dots
+        for (let v = 0; v < 16; v++) {
+          const vx = Math.sin(tick + v) * 70;
+          const vy = -40 - ((tick * 15 + v * 12) % 110);
+          const vz = Math.cos(tick * 0.8 + v) * 70;
+          const prVap = project({ x: vx, y: vy, z: vz });
+          ctx.fillStyle = "rgba(252, 211, 77, 0.75)";
+          ctx.beginPath();
+          ctx.arc(prVap.x, prVap.y, 2.5 * prVap.scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Bonds
+        [h1Pos, h2Pos].forEach((h) => {
+          const prO = project(oPos);
+          const prH = project(h);
+          ctx.strokeStyle = "#94A3B8";
+          ctx.lineWidth = 6 * ((prO.scale + prH.scale) / 2);
+          ctx.beginPath();
+          ctx.moveTo(prO.x, prO.y);
+          ctx.lineTo(prH.x, prH.y);
+          ctx.stroke();
+        });
+
+        // Oxygen (Red)
+        const prO = project(oPos);
+        const rO = 32 * prO.scale;
+        const gradO = ctx.createRadialGradient(prO.x - rO * 0.3, prO.y - rO * 0.3, rO * 0.1, prO.x, prO.y, rO);
+        gradO.addColorStop(0, "#FFFFFF");
+        gradO.addColorStop(0.3, "#EF4444");
+        gradO.addColorStop(1, "#991B1B");
+        ctx.fillStyle = gradO;
+        ctx.beginPath();
+        ctx.arc(prO.x, prO.y, rO, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("O", prO.x, prO.y + 4);
+
+        // Hydrogens (White/Cyan)
+        [h1Pos, h2Pos].forEach((h) => {
+          const prH = project(h);
+          const rH = 20 * prH.scale;
+          const gradH = ctx.createRadialGradient(prH.x - rH * 0.3, prH.y - rH * 0.3, rH * 0.1, prH.x, prH.y, rH);
+          gradH.addColorStop(0, "#FFFFFF");
+          gradH.addColorStop(0.3, "#BAE6FD");
+          gradH.addColorStop(1, "#0284C7");
+          ctx.fillStyle = gradH;
+          ctx.beginPath();
+          ctx.arc(prH.x, prH.y, rH, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "bold 9px sans-serif";
+          ctx.fillText("H", prH.x, prH.y + 3);
+        });
+      } else if (topLower.includes("atom") || topLower.includes("bohr") || topLower.includes("rutherford")) {
+        // Bohr Quantized Atom
+        const prN = project({ x: 0, y: 0, z: 0 });
+        const rN = 16 * prN.scale;
+        const gradN = ctx.createRadialGradient(prN.x - rN * 0.3, prN.y - rN * 0.3, rN * 0.1, prN.x, prN.y, rN);
+        gradN.addColorStop(0, "#FFFFFF");
+        gradN.addColorStop(0.3, "#EF4444");
+        gradN.addColorStop(1, "#991B1B");
+        ctx.fillStyle = gradN;
+        ctx.beginPath();
+        ctx.arc(prN.x, prN.y, rN, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tilted Rings
+        const shells = [
+          { r: 42, tiltX: 0, tiltY: 0, color: "rgba(56, 189, 248, 0.45)" },
+          { r: 75, tiltX: 0.9, tiltY: 0.4, color: "rgba(244, 114, 182, 0.45)" },
+          { r: 105, tiltX: -0.9, tiltY: 0.8, color: "rgba(52, 211, 153, 0.45)" },
+        ];
+        shells.forEach((s) => {
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let i = 0; i <= 36; i++) {
+            const th = (i / 36) * Math.PI * 2;
+            const x0 = s.r * Math.cos(th);
+            const y0 = s.r * Math.sin(th);
+            const y1 = y0 * Math.cos(s.tiltX);
+            const z1 = y0 * Math.sin(s.tiltX);
+            const x2 = x0 * Math.cos(s.tiltY) + z1 * Math.sin(s.tiltY);
+            const z2 = -x0 * Math.sin(s.tiltY) + z1 * Math.cos(s.tiltY);
+            const pt = project({ x: x2, y: y1, z: z2 });
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.stroke();
+        });
+      } else {
+        // Newton 2nd Law (Incline Plane, Block, Vectors)
+        const rad = (25 * Math.PI) / 180;
+        const rampLen = 130;
+        const rH = rampLen * Math.sin(rad);
+        const rB = rampLen * Math.cos(rad);
+
+        // Ground grid
+        for (let gx = -80; gx <= 80; gx += 40) {
+          const pt1 = project({ x: gx, y: -35, z: -60 });
+          const pt2 = project({ x: gx, y: -35, z: 60 });
+          ctx.strokeStyle = "#1E293B";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pt1.x, pt1.y);
+          ctx.lineTo(pt2.x, pt2.y);
+          ctx.stroke();
+        }
+
+        // Ramp surface
+        const p1 = project({ x: -rB / 2, y: -35, z: -35 });
+        const p2 = project({ x: rB / 2, y: -35 + rH, z: -35 });
+        const p3 = project({ x: rB / 2, y: -35 + rH, z: 35 });
+        const p4 = project({ x: -rB / 2, y: -35, z: 35 });
+
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cart
+        const cartPt = project({ x: 0, y: -35 + rH / 2 + 10, z: 0 });
+        const bSize = 22 * cartPt.scale;
+        ctx.fillStyle = "#2563EB";
+        ctx.strokeStyle = "#60A5FA";
+        ctx.lineWidth = 2;
+        ctx.fillRect(cartPt.x - bSize / 2, cartPt.y - bSize / 2, bSize, bSize);
+        ctx.strokeRect(cartPt.x - bSize / 2, cartPt.y - bSize / 2, bSize, bSize);
+
+        // Applied Force Arrow (Amber)
+        const fEnd = project({ x: 45 * Math.cos(rad), y: -35 + rH / 2 + 10 + 45 * Math.sin(rad), z: 0 });
+        ctx.strokeStyle = "#F59E0B";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cartPt.x, cartPt.y);
+        ctx.lineTo(fEnd.x, fEnd.y);
+        ctx.stroke();
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => cancelAnimationFrame(animId);
+  }, [topic]);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    isDraggingRef.current = true;
+    lastMouseRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingRef.current) return;
+    const dx = e.clientX - lastMouseRef.current.x;
+    const dy = e.clientY - lastMouseRef.current.y;
+    lastMouseRef.current = { x: e.clientX, y: e.clientY };
+    rotRef.current.y += dx * 0.012;
+    rotRef.current.x = Math.max(-1.3, Math.min(1.3, rotRef.current.x + dy * 0.012));
+  };
+
+  const handleMouseUp = () => {
+    isDraggingRef.current = false;
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-xs">
+        <div className="flex items-center space-x-2">
+          <span className="font-bold text-sky-400">🌐 3D Spatial Interactive Explorer</span>
+          <span className="text-[10px] bg-slate-800 text-emerald-400 px-2 py-0.5 rounded-full font-mono border border-emerald-800/50">
+            Client WebGL 3D
+          </span>
+        </div>
+        <div className="flex items-center space-x-1.5">
+          <button
+            onClick={() => setIsSpinning(!isSpinning)}
+            className="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-[11px] transition shadow"
+          >
+            {isSpinning ? "⏸ Pause Spin" : "▶ Auto-Spin"}
+          </button>
+          <button
+            onClick={() => setZoom((z) => Math.min(2.0, z * 1.15))}
+            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-[11px] border border-slate-700"
+          >
+            🔍 +
+          </button>
+          <button
+            onClick={() => setZoom((z) => Math.max(0.5, z * 0.85))}
+            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-[11px] border border-slate-700"
+          >
+            🔍 -
+          </button>
+          <button
+            onClick={() => {
+              rotRef.current = { x: 0.35, y: -0.55 };
+              setZoom(1.0);
+            }}
+            className="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-bold text-[11px] border border-slate-700"
+          >
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="relative h-60 bg-gradient-to-b from-slate-900 to-slate-950 rounded-xl border border-slate-800 overflow-hidden cursor-grab active:cursor-grabbing select-none"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+      >
+        <canvas ref={canvasRef} width={580} height={240} className="w-full h-full block" />
+        <div className="absolute bottom-2 left-3 text-[10px] text-slate-500 pointer-events-none">
+          🖱️ Click & drag anywhere to rotate 3D view • Scroll to zoom
+        </div>
+      </div>
+
+      <div className="flex justify-between items-center text-[11px] text-slate-400 px-1">
+        <span>🌐 <strong>3D Spatial Visualizer</strong> • Client-side 3D model engine</span>
+        <a
+          href="https://www.geogebra.org/3d"
+          target="_blank"
+          rel="noreferrer"
+          className="text-sky-400 hover:text-sky-300 flex items-center space-x-1 font-semibold"
+        >
+          <span>Open External GeoGebra / MolView in New Tab</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
+    </div>
+  );
+};
+
 interface AITutorProps {
   currentBoard: string;
   onNavigateToGrader: (chapterId: string) => void;
@@ -944,41 +1251,99 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                   )}
 
                   {selectedVisualMode === "explorer3d" && (
-                    <div className="space-y-2">
-                      <iframe
-                        src="https://www.geogebra.org/3d"
-                        className="w-full h-80 rounded-xl border border-slate-800"
-                        title="3D Spatial Visualizer"
-                      ></iframe>
-                      <div className="flex justify-between items-center text-[11px] text-slate-400 px-1">
-                        <span>🌐 <strong>3D Spatial Visualizer</strong> • Rotate with left-click, zoom with scroll</span>
-                        <a
-                          href="https://www.geogebra.org/3d"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-sky-400 hover:text-sky-300 flex items-center space-x-1"
-                        >
-                          <span>Open Fullscreen</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    </div>
+                    <Interactive3DViewer topic={activeConceptToDisplay.name} />
                   )}
 
                   {selectedVisualMode === "diagram" && (
-                    <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-3">
-                      <div className="text-xs font-bold text-amber-300 flex items-center space-x-1.5">
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>🖼️ Board Exam Standard Labeled Diagram & Vector Guide</span>
+                    <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="text-xs font-bold text-amber-300 flex items-center space-x-1.5">
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>🖼️ Board Exam Standard Labeled Diagram & Vector Guide</span>
+                        </div>
+                        <span className="text-[10px] bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-800 font-semibold">
+                          Examiner Marking Guide
+                        </span>
                       </div>
-                      <div className="p-4 bg-white rounded-xl text-slate-900 font-sans text-xs">
-                        <div className="border border-indigo-200 rounded-lg p-3 bg-indigo-50/50 mb-2">
-                          <span className="font-bold text-indigo-900">Free-Body Diagram (FBD) Key Components:</span>
+
+                      {/* Render Visual Vector SVG tailored to active concept */}
+                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-center items-center overflow-hidden">
+                        {activeConceptToDisplay.name.toLowerCase().includes("evaporat") ||
+                        activeConceptToDisplay.name.toLowerCase().includes("matter") ? (
+                          <svg viewBox="0 0 540 220" className="w-full max-h-52 block">
+                            <path d="M 120 70 Q 70 120 120 190 L 220 190 Q 270 120 220 70 Z" fill="#FDBA74" stroke="#C2410C" strokeWidth="3" />
+                            <ellipse cx="170" cy="70" rx="50" ry="14" fill="#FED7AA" stroke="#C2410C" strokeWidth="2" />
+                            <path d="M 124 100 Q 86 135 125 186 L 215 186 Q 254 135 216 100 Z" fill="#93C5FD" opacity="0.8" />
+                            <text x="170" y="145" fontSize="12" fontWeight="bold" fill="#1E40AF" textAnchor="middle">Water (Cooler)</text>
+                            <line x1="82" y1="130" x2="42" y2="120" stroke="#0284C7" strokeWidth="2.5" strokeDasharray="3,3" />
+                            <polygon points="42,116 32,120 42,124" fill="#0284C7" />
+                            <text x="35" y="105" fontSize="10" fontWeight="bold" fill="#0369A1">Vapor escaping</text>
+                            <text x="35" y="140" fontSize="9" fill="#0284C7">via Microscopic Pores</text>
+                            <line x1="258" y1="130" x2="298" y2="120" stroke="#0284C7" strokeWidth="2.5" strokeDasharray="3,3" />
+                            <polygon points="298,116 308,120 298,124" fill="#0284C7" />
+                            <text x="312" y="115" fontSize="10" fontWeight="bold" fill="#0369A1">Latent Heat Drawn</text>
+                            <text x="312" y="132" fontSize="9" fill="#0284C7">from Pot & Water</text>
+                            <rect x="330" y="20" width="195" height="180" rx="8" fill="#EFF6FF" stroke="#3B82F6" strokeWidth="1.5" />
+                            <text x="340" y="42" fontSize="12" fontWeight="bold" fill="#1E40AF">📊 4 Determinant Factors:</text>
+                            <text x="340" y="70" fontSize="10.5" fill="#1E293B">1. Surface Area ⬆️ ⟹ Rate ⬆️</text>
+                            <text x="340" y="95" fontSize="10.5" fill="#1E293B">2. Temperature ⬆️ ⟹ Rate ⬆️</text>
+                            <text x="340" y="120" fontSize="10.5" fill="#1E293B">3. Wind Speed ⬆️ ⟹ Rate ⬆️</text>
+                            <text x="340" y="145" fontSize="10.5" fill="#DC2626" fontWeight="bold">4. Humidity ⬆️ ⟹ Rate ⬇️</text>
+                            <text x="340" y="178" fontSize="9.5" fill="#059669" fontWeight="bold">✓ Latent Heat: Q = m · L_v</text>
+                          </svg>
+                        ) : activeConceptToDisplay.name.toLowerCase().includes("atom") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("bohr") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("rutherford") ? (
+                          <svg viewBox="0 0 540 220" className="w-full max-h-52 block">
+                            <rect x="240" y="25" width="8" height="170" fill="#F59E0B" stroke="#B45309" strokeWidth="1.5" />
+                            <text x="244" y="208" fontSize="10" fontWeight="bold" fill="#B45309" textAnchor="middle">Gold Foil (1000 atoms thick)</text>
+                            <rect x="25" y="85" width="55" height="50" rx="6" fill="#1E293B" />
+                            <text x="52" y="115" fontSize="11" fontWeight="bold" fill="#F8FAFC" textAnchor="middle">α-Ray</text>
+                            <text x="52" y="128" fontSize="8" fill="#94A3B8" textAnchor="middle">Source (He²⁺)</text>
+                            <line x1="80" y1="95" x2="480" y2="95" stroke="#16A34A" strokeWidth="2.5" />
+                            <polygon points="480,90 492,95 480,100" fill="#16A34A" />
+                            <text x="350" y="88" fontSize="10" fontWeight="bold" fill="#15803D">99.9% Pass Undeflected (Empty Space)</text>
+                            <line x1="80" y1="125" x2="480" y2="125" stroke="#16A34A" strokeWidth="2.5" />
+                            <polygon points="480,120 492,125 480,130" fill="#16A34A" />
+                            <path d="M 80 110 L 244 110 Q 255 108 380 60" fill="none" stroke="#2563EB" strokeWidth="2.5" />
+                            <polygon points="380,55 392,56 385,67" fill="#2563EB" />
+                            <text x="320" y="48" fontSize="10" fontWeight="bold" fill="#1D4ED8">Deflected (Near Positive Nucleus)</text>
+                            <path d="M 80 102 L 244 102 L 110 148" fill="none" stroke="#DC2626" strokeWidth="2.5" />
+                            <polygon points="110,140 100,152 115,152" fill="#DC2626" />
+                            <text x="120" y="172" fontSize="10" fontWeight="bold" fill="#B91C1C">1 in 12,000 Rebounds (Direct Hit on Nucleus)</text>
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 540 220" className="w-full max-h-52 block">
+                            <rect x="180" y="70" width="160" height="70" rx="8" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2.5" />
+                            <text x="260" y="105" fontSize="14" fontWeight="bold" fill="#1E3A8A" textAnchor="middle">Mass (m = constant)</text>
+                            <text x="260" y="125" fontSize="11" fill="#3B82F6" textAnchor="middle">Linear Momentum: p = mv</text>
+                            <line x1="40" y1="165" x2="500" y2="165" stroke="#64748B" strokeWidth="3" />
+                            <line x1="340" y1="105" x2="470" y2="105" stroke="#EA580C" strokeWidth="4" />
+                            <polygon points="470,98 485,105 470,112" fill="#EA580C" />
+                            <text x="410" y="95" fontSize="12" fontWeight="bold" fill="#C2410C">F_net = m · a</text>
+                            <line x1="260" y1="45" x2="360" y2="45" stroke="#0284C7" strokeWidth="3" strokeDasharray="4,3" />
+                            <polygon points="360,40 372,45 360,50" fill="#0284C7" />
+                            <text x="310" y="38" fontSize="11" fontWeight="bold" fill="#0369A1">Acceleration (a ∝ F)</text>
+                            <line x1="260" y1="70" x2="260" y2="15" stroke="#16A34A" strokeWidth="2.5" />
+                            <polygon points="255,15 260,3 265,15" fill="#16A34A" />
+                            <text x="272" y="22" fontSize="11" fontWeight="bold" fill="#15803D">Normal Force (N)</text>
+                            <line x1="260" y1="140" x2="260" y2="195" stroke="#DC2626" strokeWidth="2.5" />
+                            <polygon points="255,195 260,207 265,195" fill="#DC2626" />
+                            <text x="272" y="200" fontSize="11" fontWeight="bold" fill="#B91C1C">Weight (W = m · g)</text>
+                            <rect x="20" y="15" width="140" height="42" rx="6" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
+                            <text x="26" y="30" fontSize="9.5" fontWeight="bold" fill="#92400E">📋 Board Exam Standard:</text>
+                            <text x="26" y="46" fontSize="9" fill="#78350F">Always draw F_net and W = mg</text>
+                          </svg>
+                        )}
+                      </div>
+
+                      <div className="p-3 bg-white rounded-xl text-slate-900 font-sans text-xs">
+                        <div className="border border-indigo-200 rounded-lg p-2.5 bg-indigo-50/50">
+                          <span className="font-bold text-indigo-900">Examiner Scoring Keyword Guidelines:</span>
                           <ul className="list-disc pl-5 mt-1 space-y-0.5 text-[11px] text-indigo-950">
-                            <li><strong>Applied Force Vector (F):</strong> Points in direction of acceleration</li>
-                            <li><strong>Normal Reaction Force (N):</strong> Points perpendicular upward from surface</li>
-                            <li><strong>Gravitational Weight Vector (W = mg):</strong> Points directly downward</li>
-                            <li><strong>Net Equation:</strong> F_net = m · a (SI Unit: Newton, N = kg·m/s²)</li>
+                            <li><strong>Directional Vectors:</strong> State arrows explicitly showing resultant forces and normal reactions</li>
+                            <li><strong>SI Dimensions:</strong> Mandatory mention of units (e.g., N, kg·m/s, J/g, m/s²)</li>
+                            <li><strong>Physical Boundary:</strong> Mark high-kinetic vs low-kinetic boundaries clearly</li>
                           </ul>
                         </div>
                       </div>

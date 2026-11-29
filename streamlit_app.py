@@ -2255,15 +2255,22 @@ if tab_tutor is not None:
                     </div>
                     """, unsafe_allow_html=True)
                 elif "4. 3D Model" in selected_vis_mode:
-                    components.iframe(vis_bundle["explorer_3d_url"], height=430, scrolling=True)
+                    if vis_bundle.get("model_3d_html"):
+                        components.html(vis_bundle["model_3d_html"], height=390)
+                    else:
+                        components.iframe(vis_bundle["explorer_3d_url"], height=410, scrolling=True)
                     st.markdown(f"""
                     <div style="font-size: 11.5px; color: #475569; margin-top: 4px; display: flex; justify-content: space-between; align-items: center; background: #F1F5F9; padding: 6px 12px; border-radius: 8px;">
-                        <span>🌐 <strong>3D Spatial Visualizer</strong> • Rotate with left-click, zoom with scroll wheel</span>
-                        <a href="{vis_bundle['explorer_3d_url']}" target="_blank" style="color: #2563EB; font-weight: bold; text-decoration: none;">⤢ Open Fullscreen in New Window</a>
+                        <span>🌐 <strong>3D Spatial Visualizer</strong> • Click & drag mouse to rotate in 3D • Scroll to zoom</span>
+                        <a href="{vis_bundle.get('explorer_3d_url', '#')}" target="_blank" style="color: #2563EB; font-weight: bold; text-decoration: none;">⤢ Open External MolView / GeoGebra in New Window</a>
                     </div>
                     """, unsafe_allow_html=True)
                 elif "5. Labeled Exam" in selected_vis_mode:
-                    st.markdown(vis_bundle["diagram_svg"], unsafe_allow_html=True)
+                    diagram_html = vis_bundle.get("diagram_svg_html")
+                    if diagram_html:
+                        components.html(diagram_html, height=270)
+                    else:
+                        components.html(vis_bundle.get("diagram_svg", ""), height=270)
 
             st.markdown("<hr style='margin: 16px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
 
