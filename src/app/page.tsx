@@ -250,6 +250,7 @@ export default function Home() {
 
         {activeTab === "history" && !reviewedSubmission && (
           <StudentHistory
+            activeProfile={activeProfile}
             onSelectSubmission={(sub) => {
               setReviewedSubmission(sub);
               setActiveTab("grader");
