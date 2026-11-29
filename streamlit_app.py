@@ -38,6 +38,11 @@ try:
 except Exception:
     get_comprehensive_tutor_lesson = None
 
+try:
+    from interactive_visual_engine import get_interactive_visual_bundle
+except Exception:
+    get_interactive_visual_bundle = None
+
 # Page Configuration with Soothing Theme
 st.set_page_config(
     page_title="EduAegis | Responsible AI Tutor & Grader",
@@ -975,6 +980,9 @@ def load_db():
     if "objective_submissions" not in data or not isinstance(data["objective_submissions"], list):
         data["objective_submissions"] = []
 
+    if "student_notes" not in data or not isinstance(data["student_notes"], dict):
+        data["student_notes"] = {}
+
     # Auto-normalize all submissions loaded from disk
     data["submissions"] = [normalize_submission(s, i) for i, s in enumerate(data["submissions"])]
     return data
@@ -985,6 +993,48 @@ def save_db(data):
             json.dump(data, f, indent=2, ensure_ascii=False)
     except Exception:
         pass
+
+def get_student_notes(student_id: str, topic: str = "general") -> str:
+    """Returns the saved notes string for a specific student and topic."""
+    current_db = st.session_state.get("db", db if "db" in globals() else load_db())
+    notes_store = current_db.get("student_notes", {})
+    stu_notes = notes_store.get(str(student_id), {})
+    topic_data = stu_notes.get(topic, "")
+    if isinstance(topic_data, dict):
+        return topic_data.get("text", "")
+    return str(topic_data or "")
+
+def get_student_notes_meta(student_id: str, topic: str = "general") -> dict:
+    """Returns the metadata (updatedAt, etc.) for a specific student's notes on a topic."""
+    current_db = st.session_state.get("db", db if "db" in globals() else load_db())
+    notes_store = current_db.get("student_notes", {})
+    stu_notes = notes_store.get(str(student_id), {})
+    topic_data = stu_notes.get(topic, {})
+    if isinstance(topic_data, dict):
+        return topic_data
+    return {"text": str(topic_data or ""), "updatedAt": ""}
+
+def save_student_notes(student_id: str, topic: str, notes_content: str, student_name: str = ""):
+    """Saves student personal notes to eduaegis_data.json."""
+    current_db = st.session_state.get("db", db if "db" in globals() else load_db())
+    if "student_notes" not in current_db or not isinstance(current_db["student_notes"], dict):
+        current_db["student_notes"] = {}
+    if str(student_id) not in current_db["student_notes"]:
+        current_db["student_notes"][str(student_id)] = {}
+    
+    current_db["student_notes"][str(student_id)][topic] = {
+        "text": notes_content.strip(),
+        "studentName": student_name,
+        "updatedAt": datetime.now().strftime("%d %b %Y, %I:%M %p")
+    }
+    save_db(current_db)
+    st.session_state["db"] = current_db
+
+def get_all_student_notes(student_id: str) -> dict:
+    """Returns all saved notes dictionary for a specific student."""
+    current_db = st.session_state.get("db", db if "db" in globals() else load_db())
+    notes_store = current_db.get("student_notes", {})
+    return notes_store.get(str(student_id), {})
 
 if "db" not in st.session_state:
     st.session_state["db"] = load_db()
@@ -2162,7 +2212,62 @@ if tab_tutor is not None:
             </div>
             """, unsafe_allow_html=True)
 
-            # 3. Descriptive Explanation & Physical Mechanism
+            # 3. Interactive Visual, Diagram & 3D Concept Explorer (5 Learning Sources)
+            st.markdown("### 🎨 Interactive Visual, Diagram & 3D Concept Explorer")
+            st.caption("Learn visually through hands-on simulations, 3D spatial models, and mechanism workflows:")
+
+            if get_interactive_visual_bundle:
+                vis_bundle = get_interactive_visual_bundle(active_learning_topic, subject=t_subject, class_num=t_class)
+            else:
+                vis_bundle = None
+
+            vis_options = [
+                "🎮 1. Interactive Animated Lab",
+                "📊 2. Visual Mechanism Workflow",
+                "🔬 3. PhET Virtual Lab (Univ of Colorado)",
+                "🌐 4. 3D Model Explorer",
+                "🖼️ 5. Labeled Exam Technical Diagram"
+            ]
+
+            selected_vis_mode = st.radio(
+                "Select Visual Learning Mode / Source:",
+                vis_options,
+                horizontal=True,
+                key=f"vis_mode_radio_{active_learning_topic[:15]}"
+            )
+
+            if vis_bundle:
+                if "1. Interactive Animated" in selected_vis_mode:
+                    components.html(vis_bundle["simulation_html"], height=380)
+                elif "2. Visual Mechanism" in selected_vis_mode:
+                    st.markdown(f"""
+                    <div style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 10px;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #1E3A8A; margin-bottom: 6px;">📊 Step-by-Step Concept Cause-and-Effect Architecture:</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    st.markdown(f"```mermaid\n{vis_bundle['workflow_mermaid']}\n```")
+                elif "3. PhET Virtual" in selected_vis_mode:
+                    components.iframe(vis_bundle["phet_url"], height=430, scrolling=True)
+                    st.markdown(f"""
+                    <div style="font-size: 11.5px; color: #475569; margin-top: 4px; display: flex; justify-content: space-between; align-items: center; background: #F1F5F9; padding: 6px 12px; border-radius: 8px;">
+                        <span>🔬 <strong>PhET Interactive Simulation</strong> • University of Colorado Boulder</span>
+                        <a href="{vis_bundle['phet_url']}" target="_blank" style="color: #2563EB; font-weight: bold; text-decoration: none;">⤢ Open Fullscreen Simulator</a>
+                    </div>
+                    """, unsafe_allow_html=True)
+                elif "4. 3D Model" in selected_vis_mode:
+                    components.iframe(vis_bundle["explorer_3d_url"], height=430, scrolling=True)
+                    st.markdown(f"""
+                    <div style="font-size: 11.5px; color: #475569; margin-top: 4px; display: flex; justify-content: space-between; align-items: center; background: #F1F5F9; padding: 6px 12px; border-radius: 8px;">
+                        <span>🌐 <strong>3D Spatial Visualizer</strong> • Rotate with left-click, zoom with scroll wheel</span>
+                        <a href="{vis_bundle['explorer_3d_url']}" target="_blank" style="color: #2563EB; font-weight: bold; text-decoration: none;">⤢ Open Fullscreen in New Window</a>
+                    </div>
+                    """, unsafe_allow_html=True)
+                elif "5. Labeled Exam" in selected_vis_mode:
+                    st.markdown(vis_bundle["diagram_svg"], unsafe_allow_html=True)
+
+            st.markdown("<hr style='margin: 16px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
+
+            # 4. Descriptive Explanation & Physical Mechanism
             st.markdown("#### 🔬 In-Depth Conceptual Breakdown & Physical Mechanism:")
             st.markdown(explanation_text)
 
@@ -2325,6 +2430,68 @@ if tab_tutor is not None:
                     st.markdown(f"- {tip}")
 
         with col_c2:
+            st.markdown("### 📝 My Personal Study Notes")
+            active_stu_id = current_user.get("id", "STU-101")
+            active_stu_name = current_user.get("name", "Student")
+            
+            st.markdown(f"""
+            <div style="background: #FEF3C7; border: 1.5px solid #FCD34D; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 800; color: #92400E; font-size: 12px;">👤 {active_stu_name}</span>
+                    <span style="background: #FDE68A; color: #78350F; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;">{active_stu_id}</span>
+                </div>
+                <div style="font-size: 11px; color: #B45309; margin-top: 3px;">
+                    🔒 Saved per student • Available automatically across logins
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            current_saved_notes = get_student_notes(active_stu_id, active_learning_topic)
+            notes_meta = get_student_notes_meta(active_stu_id, active_learning_topic)
+
+            clean_topic_slug = "".join(c for c in active_learning_topic if c.isalnum() or c == "_")[:20]
+            notes_input = st.text_area(
+                f"Your Personal Notes for: **{active_learning_topic[:28]}**",
+                value=current_saved_notes,
+                height=180,
+                placeholder="Type your personal concept notes, formulas to remember, derivation steps, or doubt pointers...\n\nClick '💾 Save My Notes' below to keep them available whenever you log in!",
+                key=f"notes_ta_{active_stu_id}_{clean_topic_slug}"
+            )
+
+            n_col1, n_col2 = st.columns([1.3, 1])
+            with n_col1:
+                if st.button("💾 Save My Notes", key=f"btn_save_notes_{active_stu_id}_{clean_topic_slug}", type="primary", use_container_width=True):
+                    save_student_notes(active_stu_id, active_learning_topic, notes_input, student_name=active_stu_name)
+                    st.success(f"✅ Notes saved securely for {active_stu_name}! Stored for your next login.")
+                    st.session_state[f"last_save_time_{active_stu_id}"] = datetime.now().strftime("%d %b %Y, %I:%M %p")
+            with n_col2:
+                clean_notes_data = f"EduAegis Private Student Notes\nStudent: {active_stu_name} ({active_stu_id})\nTopic: {active_learning_topic}\nDate: {datetime.now().strftime('%d %b %Y, %I:%M %p')}\n\n{notes_input}"
+                st.download_button(
+                    "📥 Download",
+                    data=clean_notes_data,
+                    file_name=f"EduAegis_Notes_{active_stu_id}_{clean_topic_slug}.txt",
+                    mime="text/plain",
+                    key=f"btn_dl_notes_{active_stu_id}_{clean_topic_slug}",
+                    use_container_width=True
+                )
+
+            last_time = notes_meta.get("updatedAt") or st.session_state.get(f"last_save_time_{active_stu_id}", "")
+            if last_time:
+                st.caption(f"🕒 Last saved: **{last_time}**")
+
+            with st.expander("📚 View All My Saved Notes Across Topics", expanded=False):
+                all_notes = get_all_student_notes(active_stu_id)
+                if all_notes:
+                    for top_k, top_v in all_notes.items():
+                        note_text = top_v.get("text", "") if isinstance(top_v, dict) else str(top_v)
+                        note_date = top_v.get("updatedAt", "") if isinstance(top_v, dict) else ""
+                        if note_text.strip():
+                            st.markdown(f"**📌 {top_k}** ({note_date}):")
+                            st.info(note_text)
+                else:
+                    st.caption("No notes saved yet. Start typing above to create your first personal note!")
+
+            st.markdown("<hr style='margin: 16px 0; border-color: #E2E8F0;'>", unsafe_allow_html=True)
             st.markdown("### 📐 Quick Formula Cheat-Sheet")
             for f in formulas_list:
                 st.code(f)

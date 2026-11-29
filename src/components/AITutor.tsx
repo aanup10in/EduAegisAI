@@ -66,6 +66,43 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
   const [selectedVoiceMode, setSelectedVoiceMode] = useState<string>("google_hindi");
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
+  // Interactive Visualizer Mode (5 Sources)
+  const [selectedVisualMode, setSelectedVisualMode] = useState<"canvas_sim" | "workflow" | "phet" | "explorer3d" | "diagram">("canvas_sim");
+  const [simForce, setSimForce] = useState<number>(40);
+  const [simMass, setSimMass] = useState<number>(5);
+
+  // Student Personal Notes
+  const [studentNotes, setStudentNotes] = useState<string>("");
+  const [notesSaveStatus, setNotesSaveStatus] = useState<string>("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const activeId = (searchedTopicResult || selectedConcept).id;
+      const saved = localStorage.getItem("eduaegis_notes_" + activeId);
+      setStudentNotes(saved || "");
+      setNotesSaveStatus("");
+    }
+  }, [selectedConcept, searchedTopicResult]);
+
+  const handleSaveNotes = () => {
+    if (typeof window !== "undefined") {
+      const activeId = (searchedTopicResult || selectedConcept).id;
+      localStorage.setItem("eduaegis_notes_" + activeId, studentNotes);
+      setNotesSaveStatus("Saved on " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }
+  };
+
+  const handleDownloadNotes = () => {
+    const activeConcept = searchedTopicResult || selectedConcept;
+    const content = `EduAegis Student Study Notes\nTopic: ${activeConcept.name}\nDate: ${new Date().toLocaleDateString()}\n\n${studentNotes}`;
+    const blob = new Blob([content], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Notes_${activeConcept.name.replace(/\s+/g, "_")}.txt`;
+    a.click();
+  };
+
   // Update selected subject/chapter when class changes
   useEffect(() => {
     const cur = CURRICULUM_DATA[selectedClass] || CURRICULUM_DATA[9];
@@ -713,7 +750,244 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                 </div>
               )}
 
-              {/* 3. Conversational Explanation */}
+              {/* 3. Interactive Visual, Diagram & 3D Concept Explorer (5 Learning Sources) */}
+              <div className="p-5 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-xl space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                  <div>
+                    <h3 className="text-sm font-black text-sky-400 flex items-center space-x-2">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span>Interactive Visual, Diagram & 3D Learning Suite</span>
+                    </h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Explore concepts in 5 interactive modes: hands-on canvas labs, workflow maps, PhET virtual labs, and 3D models.
+                    </p>
+                  </div>
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800 self-start sm:self-auto">
+                    5 Learning Sources
+                  </span>
+                </div>
+
+                {/* 5 Selectable Mode Tabs */}
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1 bg-slate-950/80 rounded-2xl border border-slate-800">
+                  <button
+                    onClick={() => setSelectedVisualMode("canvas_sim")}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1 ${
+                      selectedVisualMode === "canvas_sim"
+                        ? "bg-sky-600 text-white shadow"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span>🎮 1. Animated Lab</span>
+                  </button>
+                  <button
+                    onClick={() => setSelectedVisualMode("workflow")}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1 ${
+                      selectedVisualMode === "workflow"
+                        ? "bg-sky-600 text-white shadow"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span>📊 2. Workflow</span>
+                  </button>
+                  <button
+                    onClick={() => setSelectedVisualMode("phet")}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1 ${
+                      selectedVisualMode === "phet"
+                        ? "bg-sky-600 text-white shadow"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span>🔬 3. PhET Sim</span>
+                  </button>
+                  <button
+                    onClick={() => setSelectedVisualMode("explorer3d")}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1 ${
+                      selectedVisualMode === "explorer3d"
+                        ? "bg-sky-600 text-white shadow"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span>🌐 4. 3D Model</span>
+                  </button>
+                  <button
+                    onClick={() => setSelectedVisualMode("diagram")}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center space-x-1 ${
+                      selectedVisualMode === "diagram"
+                        ? "bg-sky-600 text-white shadow"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span>🖼️ 5. Exam Diagram</span>
+                  </button>
+                </div>
+
+                {/* Mode Display Pane */}
+                <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                  {selectedVisualMode === "canvas_sim" && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div className="flex-1 min-w-[140px]">
+                          <label className="text-slate-400 font-bold block mb-1">
+                            Applied Force (F): <span className="text-amber-400">{simForce} N</span>
+                          </label>
+                          <input
+                            type="range"
+                            min="5"
+                            max="100"
+                            value={simForce}
+                            onChange={(e) => setSimForce(Number(e.target.value))}
+                            className="w-full accent-amber-400"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-[140px]">
+                          <label className="text-slate-400 font-bold block mb-1">
+                            Object Mass (m): <span className="text-sky-400">{simMass} kg</span>
+                          </label>
+                          <input
+                            type="range"
+                            min="1"
+                            max="25"
+                            value={simMass}
+                            onChange={(e) => setSimMass(Number(e.target.value))}
+                            className="w-full accent-sky-400"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Interactive Canvas Simulation Visualizer */}
+                      <div className="relative h-28 bg-slate-900 rounded-xl border border-slate-800 flex items-center px-6 overflow-hidden">
+                        <div className="absolute bottom-4 left-0 right-0 h-0.5 bg-slate-700"></div>
+                        <div
+                          className="bg-sky-500 border border-sky-300 text-slate-950 font-black text-xs px-3 py-2 rounded-lg shadow-lg flex items-center space-x-1.5 transition-all duration-300"
+                          style={{
+                            transform: `translateX(${Math.min((simForce / simMass) * 12, 380)}px)`,
+                          }}
+                        >
+                          <Atom className="w-3.5 h-3.5 animate-spin" />
+                          <span>{simMass} kg</span>
+                        </div>
+                        <div className="absolute right-4 top-2 text-[10px] text-slate-400 font-mono">
+                          Track Friction: 0 (Ideal Plane)
+                        </div>
+                      </div>
+
+                      {/* Real-Time Metrics */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center">
+                        <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                          <div className="text-[10px] text-slate-400">ACCELERATION (a = F/m)</div>
+                          <div className="text-sm font-extrabold text-sky-400">{(simForce / simMass).toFixed(2)} m/s²</div>
+                        </div>
+                        <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                          <div className="text-[10px] text-slate-400">VELOCITY in 1s (v = a·t)</div>
+                          <div className="text-sm font-extrabold text-amber-400">{(simForce / simMass).toFixed(2)} m/s</div>
+                        </div>
+                        <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                          <div className="text-[10px] text-slate-400">MOMENTUM (p = m·v)</div>
+                          <div className="text-sm font-extrabold text-emerald-400">{simForce.toFixed(1)} kg·m/s</div>
+                        </div>
+                        <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">
+                          <div className="text-[10px] text-slate-400">SI UNIT CHECK</div>
+                          <div className="text-sm font-extrabold text-indigo-400">1 N = 1 kg·m/s² ✓</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedVisualMode === "workflow" && (
+                    <div className="space-y-3 py-2">
+                      <div className="text-xs font-bold text-sky-400">📊 Step-by-Step Mechanism & Cause-Effect Workflow:</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                          <span className="text-[10px] font-bold text-slate-400">STAGE 1: INPUT</span>
+                          <div className="font-bold text-sky-300 mt-1">Applied Unbalanced Force</div>
+                          <p className="text-[10px] text-slate-400 mt-0.5">External action accelerates the mass</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                          <span className="text-[10px] font-bold text-slate-400">STAGE 2: MECHANISM</span>
+                          <div className="font-bold text-amber-300 mt-1">Rate of Change of Momentum</div>
+                          <p className="text-[10px] text-slate-400 mt-0.5">Δp/Δt = m(v - u) / t</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                          <span className="text-[10px] font-bold text-slate-400">STAGE 3: LAW</span>
+                          <div className="font-bold text-emerald-300 mt-1">F = m · a (Newtons)</div>
+                          <p className="text-[10px] text-slate-400 mt-0.5">Fundamental equation of motion</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                          <span className="text-[10px] font-bold text-slate-400">STAGE 4: REAL-WORLD</span>
+                          <div className="font-bold text-purple-300 mt-1">Impact Cushioning</div>
+                          <p className="text-[10px] text-slate-400 mt-0.5">Pulling hands back prolongs Δt</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedVisualMode === "phet" && (
+                    <div className="space-y-2">
+                      <iframe
+                        src="https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_all.html"
+                        className="w-full h-80 rounded-xl border border-slate-800"
+                        title="PhET Virtual Lab"
+                      ></iframe>
+                      <div className="flex justify-between items-center text-[11px] text-slate-400 px-1">
+                        <span>🔬 Provided by <strong>PhET Interactive Simulations, University of Colorado</strong></span>
+                        <a
+                          href="https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_all.html"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-sky-400 hover:text-sky-300 flex items-center space-x-1"
+                        >
+                          <span>Open Fullscreen</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedVisualMode === "explorer3d" && (
+                    <div className="space-y-2">
+                      <iframe
+                        src="https://www.geogebra.org/3d"
+                        className="w-full h-80 rounded-xl border border-slate-800"
+                        title="3D Spatial Visualizer"
+                      ></iframe>
+                      <div className="flex justify-between items-center text-[11px] text-slate-400 px-1">
+                        <span>🌐 <strong>3D Spatial Visualizer</strong> • Rotate with left-click, zoom with scroll</span>
+                        <a
+                          href="https://www.geogebra.org/3d"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-sky-400 hover:text-sky-300 flex items-center space-x-1"
+                        >
+                          <span>Open Fullscreen</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedVisualMode === "diagram" && (
+                    <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-3">
+                      <div className="text-xs font-bold text-amber-300 flex items-center space-x-1.5">
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>🖼️ Board Exam Standard Labeled Diagram & Vector Guide</span>
+                      </div>
+                      <div className="p-4 bg-white rounded-xl text-slate-900 font-sans text-xs">
+                        <div className="border border-indigo-200 rounded-lg p-3 bg-indigo-50/50 mb-2">
+                          <span className="font-bold text-indigo-900">Free-Body Diagram (FBD) Key Components:</span>
+                          <ul className="list-disc pl-5 mt-1 space-y-0.5 text-[11px] text-indigo-950">
+                            <li><strong>Applied Force Vector (F):</strong> Points in direction of acceleration</li>
+                            <li><strong>Normal Reaction Force (N):</strong> Points perpendicular upward from surface</li>
+                            <li><strong>Gravitational Weight Vector (W = mg):</strong> Points directly downward</li>
+                            <li><strong>Net Equation:</strong> F_net = m · a (SI Unit: Newton, N = kg·m/s²)</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 4. Conversational Explanation */}
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
@@ -721,6 +995,56 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                 </h4>
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 leading-relaxed font-sans whitespace-pre-line">
                   {activeConceptToDisplay.teacherExplanation}
+                </div>
+              </div>
+
+              {/* 5. Student Private Notes & Revision Pointers Box */}
+              <div className="p-5 rounded-3xl bg-amber-50/80 border border-amber-300 space-y-3 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-2">
+                  <div className="flex items-center space-x-2">
+                    <FileText className="w-4 h-4 text-amber-700" />
+                    <div>
+                      <h4 className="text-xs font-black uppercase tracking-wider text-amber-950">
+                        My Personal Study Notes & Pointers
+                      </h4>
+                      <p className="text-[10px] text-amber-800">
+                        Private to your profile • Automatically available on your next login
+                      </p>
+                    </div>
+                  </div>
+                  {notesSaveStatus && (
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 self-start sm:self-auto">
+                      ✓ {notesSaveStatus}
+                    </span>
+                  )}
+                </div>
+
+                <textarea
+                  rows={4}
+                  value={studentNotes}
+                  onChange={(e) => setStudentNotes(e.target.value)}
+                  placeholder={`Write your personal formulas, memory mnemonics, or revision pointers for ${activeConceptToDisplay.name} here...`}
+                  className="w-full p-3 text-xs border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 bg-white text-slate-900 outline-none"
+                ></textarea>
+
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={handleSaveNotes}
+                      className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition shadow flex items-center space-x-1.5"
+                    >
+                      <span>💾 Save My Notes</span>
+                    </button>
+                    <button
+                      onClick={handleDownloadNotes}
+                      className="px-3 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs rounded-xl transition"
+                    >
+                      <span>📥 Download (.txt)</span>
+                    </button>
+                  </div>
+                  <span className="text-[10px] text-amber-800 font-medium">
+                    Topic: <strong>{activeConceptToDisplay.name}</strong>
+                  </span>
                 </div>
               </div>
 

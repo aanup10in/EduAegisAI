@@ -1276,5 +1276,21 @@
       "maxMarks": 5.0,
       "submittedAt": "2026-11-27T00:05:04.380784Z"
     }
-  ]
+  ],
+  "student_notes": {
+    "STU-101": {
+      "Newton's Second Law & Momentum (F = ma)": {
+        "text": "1. F = ma is only valid for constant mass.\n2. In a cricket catch, pulling hands backward prolongs dt to cushion force (F = Δp/Δt).\n3. SI unit is Newton: 1 N = 1 kg·m/s².",
+        "studentName": "Anup Sharma",
+        "updatedAt": "28 Nov 2026, 06:30 PM"
+      }
+    },
+    "STU-102": {
+      "Evaporation & Latent Heat Cooling": {
+        "text": "1. Evaporation is a surface phenomenon occurring at any temperature.\n2. Earthen pots (matkas) cool via microscopic porous evaporation drawing latent heat (2260 J/g).\n3. Rate ∝ Surface Area × Temp × Wind / Humidity.",
+        "studentName": "Nandita Roy",
+        "updatedAt": "28 Nov 2026, 07:15 PM"
+      }
+    }
+  }
 }
