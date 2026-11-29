@@ -1988,7 +1988,8 @@ with col_head_left:
     """, unsafe_allow_html=True)
 
 with col_head_right:
-    cur_sel_board = st.session_state.get("selected_curriculum_board") or ("CBSE (All India)" if user_role == "student" else "All Board")
+    cur_sel_board = st.session_state.get("selected_curriculum_board") or (current_user.get("board", "CBSE (All India)") if user_role == "student" else "All Board")
+    cur_sel_board = match_board_option(cur_sel_board)
     curr_b_idx = board_options.index(cur_sel_board) if cur_sel_board in board_options else 0
     selected_board = st.selectbox(
         "🏛️ Active Curriculum Board",
@@ -2044,13 +2045,15 @@ if tab_tutor is not None:
         st.subheader("💡 Socratic AI Tutor: Concept Learning & Clearing")
         st.caption("Learn any concept in simple, easy conversational English with audio narration and everyday analogies.")
 
+        pref_subj = current_user.get("preferredSubject") or current_user.get("subject") or "Physics"
+
         col_t1, col_t2, col_t3 = st.columns(3)
         with col_t1:
             cur_t_class = st.session_state.get("t_class", current_user.get("studentClass", 9) if user_role == "student" else 9)
             t_class_idx = [8, 9, 10].index(cur_t_class) if cur_t_class in [8, 9, 10] else 1
             t_class = st.selectbox("1. Class", [8, 9, 10], index=t_class_idx, key="t_class")
         with col_t2:
-            cur_t_subj = st.session_state.get("t_subj", "Physics")
+            cur_t_subj = st.session_state.get("t_subj", pref_subj)
             subj_opts = ["Physics", "Chemistry", "Mathematics"]
             t_subj_idx = subj_opts.index(cur_t_subj) if cur_t_subj in subj_opts else 0
             t_subject = st.selectbox("2. Subject", subj_opts, index=t_subj_idx, key="t_subj")
@@ -2061,7 +2064,28 @@ if tab_tutor is not None:
                 t_topics = ["Evaporation & Latent Heat Cooling", "States of Matter & Phase Transitions", "Atoms, Molecules & Chemical Formulas", "Structure of the Atom"]
             else:
                 t_topics = ["Rational vs Irrational Numbers", "Rationalizing the Denominator", "Laws of Exponents", "Polynomials & Factorization", "Linear Equations"]
-            t_selected_topic = st.selectbox("3. Curriculum Topic", t_topics, key="t_top")
+            
+            cur_t_top = st.session_state.get(f"t_top_{t_subject}")
+            top_idx = t_topics.index(cur_t_top) if cur_t_top in t_topics else 0
+            t_selected_topic = st.selectbox("3. Curriculum Topic", t_topics, index=top_idx, key=f"t_top_{t_subject}")
+
+        # Check if subject or class filter changed; if so, clear previous custom text and external source
+        current_filter_sig = f"{t_class}_{t_subject}_{t_selected_topic}"
+        last_filter_sig = st.session_state.get("last_filter_sig")
+        if last_filter_sig != current_filter_sig:
+            st.session_state["last_filter_sig"] = current_filter_sig
+            if last_filter_sig is not None:
+                last_subj = st.session_state.get("last_seen_subj")
+                last_cls = st.session_state.get("last_seen_class")
+                if last_subj != t_subject or last_cls != t_class:
+                    st.session_state["last_seen_subj"] = t_subject
+                    st.session_state["last_seen_class"] = t_class
+                    if "custom_tutor_input" in st.session_state:
+                        st.session_state["custom_tutor_input"] = ""
+                    if "tutor_active_source" in st.session_state:
+                        del st.session_state["tutor_active_source"]
+        st.session_state["last_seen_subj"] = t_subject
+        st.session_state["last_seen_class"] = t_class
 
         # Multi-Modal Learning Input: Type Any Topic OR Upload Document (PDF/DOC) OR Paste YouTube Link
         col_topic_type, col_topic_source = st.columns([1.35, 1.65])
@@ -2522,6 +2546,7 @@ if tab_grader is not None:
         st.caption("Dual Assessment Engine: Instant Objective MCQs + Step-by-Step Subjective Grader with AI Governance.")
 
         # Candidate Selection Ribbon (Profile Synced by Default)
+        pref_subj_grader = current_user.get("preferredSubject") or current_user.get("subject") or "Physics"
         g_col1, g_col2, g_col3 = st.columns(3)
         with g_col1:
             cur_g_board = st.session_state.get("g_board", selected_board)
@@ -2532,7 +2557,7 @@ if tab_grader is not None:
             g_c_idx = [8, 9, 10].index(cur_g_class) if cur_g_class in [8, 9, 10] else 1
             g_class = st.selectbox("2. Class", [8, 9, 10], index=g_c_idx, key="g_class")
         with g_col3:
-            cur_g_subj = st.session_state.get("g_subj", "Physics")
+            cur_g_subj = st.session_state.get("g_subj", pref_subj_grader)
             g_s_idx = ["Physics", "Chemistry", "Mathematics"].index(cur_g_subj) if cur_g_subj in ["Physics", "Chemistry", "Mathematics"] else 0
             g_subject = st.selectbox("3. Subject", ["Physics", "Chemistry", "Mathematics"], index=g_s_idx, key="g_subj")
 

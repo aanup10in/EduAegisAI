@@ -187,6 +187,100 @@ const Interactive3DViewer: React.FC<{ topic: string }> = ({ topic }) => {
           }
           ctx.stroke();
         });
+      } else if (
+        topLower.includes("rational") ||
+        topLower.includes("irrational") ||
+        topLower.includes("linear") ||
+        topLower.includes("equation") ||
+        topLower.includes("coordinate") ||
+        topLower.includes("exponent") ||
+        topLower.includes("polynomial") ||
+        topLower.includes("factorization") ||
+        topLower.includes("number")
+      ) {
+        // 3D Cartesian Coordinate System with Axes & Vectors
+        // X-axis (Red)
+        const pX1 = project({ x: -110, y: 0, z: 0 });
+        const pX2 = project({ x: 110, y: 0, z: 0 });
+        ctx.strokeStyle = "#EF4444";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pX1.x, pX1.y);
+        ctx.lineTo(pX2.x, pX2.y);
+        ctx.stroke();
+        ctx.fillStyle = "#EF4444";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("+X (Real Axis)", pX2.x + 4, pX2.y);
+
+        // Y-axis (Green)
+        const pY1 = project({ x: 0, y: -90, z: 0 });
+        const pY2 = project({ x: 0, y: 90, z: 0 });
+        ctx.strokeStyle = "#10B981";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pY1.x, pY1.y);
+        ctx.lineTo(pY2.x, pY2.y);
+        ctx.stroke();
+        ctx.fillStyle = "#10B981";
+        ctx.fillText("+Y (Ordinate)", pY2.x, pY2.y - 8);
+
+        // Z-axis (Blue)
+        const pZ1 = project({ x: 0, y: 0, z: -110 });
+        const pZ2 = project({ x: 0, y: 0, z: 110 });
+        ctx.strokeStyle = "#3B82F6";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pZ1.x, pZ1.y);
+        ctx.lineTo(pZ2.x, pZ2.y);
+        ctx.stroke();
+        ctx.fillStyle = "#3B82F6";
+        ctx.fillText("+Z (Depth)", pZ2.x + 4, pZ2.y);
+
+        // Grid in X-Z Plane
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
+        ctx.lineWidth = 1;
+        for (let g = -80; g <= 80; g += 40) {
+          const g1 = project({ x: g, y: 0, z: -80 });
+          const g2 = project({ x: g, y: 0, z: 80 });
+          ctx.beginPath();
+          ctx.moveTo(g1.x, g1.y);
+          ctx.lineTo(g2.x, g2.y);
+          ctx.stroke();
+
+          const g3 = project({ x: -80, y: 0, z: g });
+          const g4 = project({ x: 80, y: 0, z: g });
+          ctx.beginPath();
+          ctx.moveTo(g3.x, g3.y);
+          ctx.lineTo(g4.x, g4.y);
+          ctx.stroke();
+        }
+
+        // 3D Linear Plane Surface
+        const pl1 = project({ x: -70, y: -30, z: -70 });
+        const pl2 = project({ x: 70, y: 40, z: -70 });
+        const pl3 = project({ x: 70, y: 40, z: 70 });
+        const pl4 = project({ x: -70, y: -30, z: 70 });
+        ctx.fillStyle = "rgba(168, 85, 247, 0.25)";
+        ctx.beginPath();
+        ctx.moveTo(pl1.x, pl1.y);
+        ctx.lineTo(pl2.x, pl2.y);
+        ctx.lineTo(pl3.x, pl3.y);
+        ctx.lineTo(pl4.x, pl4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#A855F7";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Origin Marker (0,0,0)
+        const pr0 = project({ x: 0, y: 0, z: 0 });
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath();
+        ctx.arc(pr0.x, pr0.y, 4 * pr0.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#F8FAFC";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText("O(0,0,0)", pr0.x + 8, pr0.y + 4);
       } else {
         // Newton 2nd Law (Incline Plane, Block, Vectors)
         const rad = (25 * Math.PI) / 180;
@@ -1276,20 +1370,20 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                             <path d="M 124 100 Q 86 135 125 186 L 215 186 Q 254 135 216 100 Z" fill="#93C5FD" opacity="0.8" />
                             <text x="170" y="145" fontSize="12" fontWeight="bold" fill="#1E40AF" textAnchor="middle">Water (Cooler)</text>
                             <line x1="82" y1="130" x2="42" y2="120" stroke="#0284C7" strokeWidth="2.5" strokeDasharray="3,3" />
-                            <polygon points="42,116 32,120 42,124" fill="#0284C7" />
+                            <path d="M 42 116 L 30 120 L 42 124 Z" fill="#0284C7" />
                             <text x="35" y="105" fontSize="10" fontWeight="bold" fill="#0369A1">Vapor escaping</text>
                             <text x="35" y="140" fontSize="9" fill="#0284C7">via Microscopic Pores</text>
                             <line x1="258" y1="130" x2="298" y2="120" stroke="#0284C7" strokeWidth="2.5" strokeDasharray="3,3" />
-                            <polygon points="298,116 308,120 298,124" fill="#0284C7" />
+                            <path d="M 298 116 L 310 120 L 298 124 Z" fill="#0284C7" />
                             <text x="312" y="115" fontSize="10" fontWeight="bold" fill="#0369A1">Latent Heat Drawn</text>
-                            <text x="312" y="132" fontSize="9" fill="#0284C7">from Pot & Water</text>
+                            <text x="312" y="132" fontSize="9" fill="#0284C7">from Pot &amp; Water</text>
                             <rect x="330" y="20" width="195" height="180" rx="8" fill="#EFF6FF" stroke="#3B82F6" strokeWidth="1.5" />
-                            <text x="340" y="42" fontSize="12" fontWeight="bold" fill="#1E40AF">📊 4 Determinant Factors:</text>
-                            <text x="340" y="70" fontSize="10.5" fill="#1E293B">1. Surface Area ⬆️ ⟹ Rate ⬆️</text>
-                            <text x="340" y="95" fontSize="10.5" fill="#1E293B">2. Temperature ⬆️ ⟹ Rate ⬆️</text>
-                            <text x="340" y="120" fontSize="10.5" fill="#1E293B">3. Wind Speed ⬆️ ⟹ Rate ⬆️</text>
-                            <text x="340" y="145" fontSize="10.5" fill="#DC2626" fontWeight="bold">4. Humidity ⬆️ ⟹ Rate ⬇️</text>
-                            <text x="340" y="178" fontSize="9.5" fill="#059669" fontWeight="bold">✓ Latent Heat: Q = m · L_v</text>
+                            <text x="340" y="42" fontSize="12" fontWeight="bold" fill="#1E40AF">4 Determinant Factors:</text>
+                            <text x="340" y="70" fontSize="10.5" fill="#1E293B">1. Surface Area: High -&gt; Rate High</text>
+                            <text x="340" y="95" fontSize="10.5" fill="#1E293B">2. Temperature: High -&gt; Rate High</text>
+                            <text x="340" y="120" fontSize="10.5" fill="#1E293B">3. Wind Speed: High -&gt; Rate High</text>
+                            <text x="340" y="145" fontSize="10.5" fill="#DC2626" fontWeight="bold">4. Humidity: High -&gt; Rate Low</text>
+                            <text x="340" y="178" fontSize="9.5" fill="#059669" fontWeight="bold">Latent Heat: Q = m * L_v</text>
                           </svg>
                         ) : activeConceptToDisplay.name.toLowerCase().includes("atom") ||
                           activeConceptToDisplay.name.toLowerCase().includes("bohr") ||
@@ -1298,19 +1392,42 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                             <rect x="240" y="25" width="8" height="170" fill="#F59E0B" stroke="#B45309" strokeWidth="1.5" />
                             <text x="244" y="208" fontSize="10" fontWeight="bold" fill="#B45309" textAnchor="middle">Gold Foil (1000 atoms thick)</text>
                             <rect x="25" y="85" width="55" height="50" rx="6" fill="#1E293B" />
-                            <text x="52" y="115" fontSize="11" fontWeight="bold" fill="#F8FAFC" textAnchor="middle">α-Ray</text>
-                            <text x="52" y="128" fontSize="8" fill="#94A3B8" textAnchor="middle">Source (He²⁺)</text>
+                            <text x="52" y="115" fontSize="11" fontWeight="bold" fill="#F8FAFC" textAnchor="middle">Alpha-Ray</text>
+                            <text x="52" y="128" fontSize="8" fill="#94A3B8" textAnchor="middle">Source (He2+)</text>
                             <line x1="80" y1="95" x2="480" y2="95" stroke="#16A34A" strokeWidth="2.5" />
-                            <polygon points="480,90 492,95 480,100" fill="#16A34A" />
+                            <path d="M 480 90 L 492 95 L 480 100 Z" fill="#16A34A" />
                             <text x="350" y="88" fontSize="10" fontWeight="bold" fill="#15803D">99.9% Pass Undeflected (Empty Space)</text>
                             <line x1="80" y1="125" x2="480" y2="125" stroke="#16A34A" strokeWidth="2.5" />
-                            <polygon points="480,120 492,125 480,130" fill="#16A34A" />
+                            <path d="M 480 120 L 492 125 L 480 130 Z" fill="#16A34A" />
                             <path d="M 80 110 L 244 110 Q 255 108 380 60" fill="none" stroke="#2563EB" strokeWidth="2.5" />
-                            <polygon points="380,55 392,56 385,67" fill="#2563EB" />
+                            <path d="M 380 55 L 392 56 L 385 67 Z" fill="#2563EB" />
                             <text x="320" y="48" fontSize="10" fontWeight="bold" fill="#1D4ED8">Deflected (Near Positive Nucleus)</text>
                             <path d="M 80 102 L 244 102 L 110 148" fill="none" stroke="#DC2626" strokeWidth="2.5" />
-                            <polygon points="110,140 100,152 115,152" fill="#DC2626" />
+                            <path d="M 110 140 L 100 152 L 115 152 Z" fill="#DC2626" />
                             <text x="120" y="172" fontSize="10" fontWeight="bold" fill="#B91C1C">1 in 12,000 Rebounds (Direct Hit on Nucleus)</text>
+                          </svg>
+                        ) : activeConceptToDisplay.name.toLowerCase().includes("rational") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("irrational") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("linear") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("equation") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("coordinate") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("exponent") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("polynomial") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("factorization") ||
+                          activeConceptToDisplay.name.toLowerCase().includes("number") ||
+                          selectedSubject.name.toLowerCase().includes("math") ? (
+                          <svg viewBox="0 0 540 220" className="w-full max-h-52 block">
+                            <rect x="20" y="20" width="500" height="180" rx="14" fill="#F1F5F9" stroke="#64748B" strokeWidth="2" />
+                            <text x="40" y="42" fontSize="13" fontWeight="bold" fill="#334155">Real Numbers Set (R)</text>
+                            <ellipse cx="180" cy="115" rx="140" ry="65" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2.5" />
+                            <text x="180" y="80" fontSize="13" fontWeight="bold" fill="#1E40AF" textAnchor="middle">Rational Numbers Q (p/q, q != 0)</text>
+                            <text x="180" y="105" fontSize="11" fill="#1D4ED8" textAnchor="middle">Integers Z (...-2, -1, 0, 1, 2...)</text>
+                            <text x="180" y="125" fontSize="11" fill="#1D4ED8" textAnchor="middle">Fractions: 1/2, 3/8, -4/5</text>
+                            <text x="180" y="145" fontSize="10.5" fill="#1E3A8A" textAnchor="middle">Repeating Decimals: 0.333... = 1/3</text>
+                            <ellipse cx="400" cy="115" rx="95" ry="65" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.5" />
+                            <text x="400" y="80" fontSize="12.5" fontWeight="bold" fill="#92400E" textAnchor="middle">Irrational Q-prime</text>
+                            <text x="400" y="105" fontSize="11" fill="#78350F" textAnchor="middle">Non-Terminating &amp; Non-Recurring</text>
+                            <text x="400" y="150" fontSize="12" fontWeight="bold" fill="#B45309" textAnchor="middle">sqrt(2), sqrt(3), pi</text>
                           </svg>
                         ) : (
                           <svg viewBox="0 0 540 220" className="w-full max-h-52 block">
@@ -1319,19 +1436,19 @@ export const AITutor: React.FC<AITutorProps> = ({ currentBoard, onNavigateToGrad
                             <text x="260" y="125" fontSize="11" fill="#3B82F6" textAnchor="middle">Linear Momentum: p = mv</text>
                             <line x1="40" y1="165" x2="500" y2="165" stroke="#64748B" strokeWidth="3" />
                             <line x1="340" y1="105" x2="470" y2="105" stroke="#EA580C" strokeWidth="4" />
-                            <polygon points="470,98 485,105 470,112" fill="#EA580C" />
-                            <text x="410" y="95" fontSize="12" fontWeight="bold" fill="#C2410C">F_net = m · a</text>
+                            <path d="M 470 98 L 485 105 L 470 112 Z" fill="#EA580C" />
+                            <text x="410" y="95" fontSize="12" fontWeight="bold" fill="#C2410C">F_net = m * a</text>
                             <line x1="260" y1="45" x2="360" y2="45" stroke="#0284C7" strokeWidth="3" strokeDasharray="4,3" />
-                            <polygon points="360,40 372,45 360,50" fill="#0284C7" />
-                            <text x="310" y="38" fontSize="11" fontWeight="bold" fill="#0369A1">Acceleration (a ∝ F)</text>
+                            <path d="M 360 40 L 372 45 L 360 50 Z" fill="#0284C7" />
+                            <text x="310" y="38" fontSize="11" fontWeight="bold" fill="#0369A1">Acceleration (a proportional to F)</text>
                             <line x1="260" y1="70" x2="260" y2="15" stroke="#16A34A" strokeWidth="2.5" />
-                            <polygon points="255,15 260,3 265,15" fill="#16A34A" />
+                            <path d="M 255 15 L 260 3 L 265 15 Z" fill="#16A34A" />
                             <text x="272" y="22" fontSize="11" fontWeight="bold" fill="#15803D">Normal Force (N)</text>
                             <line x1="260" y1="140" x2="260" y2="195" stroke="#DC2626" strokeWidth="2.5" />
-                            <polygon points="255,195 260,207 265,195" fill="#DC2626" />
-                            <text x="272" y="200" fontSize="11" fontWeight="bold" fill="#B91C1C">Weight (W = m · g)</text>
+                            <path d="M 255 195 L 260 207 L 265 195 Z" fill="#DC2626" />
+                            <text x="272" y="200" fontSize="11" fontWeight="bold" fill="#B91C1C">Weight (W = m * g)</text>
                             <rect x="20" y="15" width="140" height="42" rx="6" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
-                            <text x="26" y="30" fontSize="9.5" fontWeight="bold" fill="#92400E">📋 Board Exam Standard:</text>
+                            <text x="26" y="30" fontSize="9.5" fontWeight="bold" fill="#92400E">Board Exam Standard:</text>
                             <text x="26" y="46" fontSize="9" fill="#78350F">Always draw F_net and W = mg</text>
                           </svg>
                         )}

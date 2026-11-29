@@ -107,9 +107,27 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
     - learning_sources: List of 5 multi-modal learning modalities
     """
     top_clean = (active_topic or "").strip().lower()
+    subj_clean = (subject or "").strip().lower()
 
-    # 1. NEWTON'S SECOND LAW & MOMENTUM (F = ma)
-    if any(k in top_clean for k in ["newton's second", "newton 2nd", "second law", "momentum", "f = ma", "f=ma"]):
+    # Domain Flags based on Subject Filter or Topic Keywords
+    is_chem = ("chem" in subj_clean) or any(k in top_clean for k in [
+        "evaporat", "latent heat", "cooling", "states of matter", "state of matter", "phase transition", 
+        "matter in our surroundings", "atom", "molecule", "chemical formula", 
+        "structure of the atom", "bohr", "rutherford", "electron", "proton", "neutron", "reaction", "acid", "base", "salt"
+    ])
+
+    is_math = ("math" in subj_clean) or any(k in top_clean for k in [
+        "rational", "irrational", "linear equation", "two variables", "exponent", 
+        "polynomial", "factorization", "coordinate", "graph", "real number", "number system", "algebra", "geometry"
+    ])
+
+    is_phys = ("phys" in subj_clean) or any(k in top_clean for k in [
+        "newton", "momentum", "f = ma", "f=ma", "inertia", "first law", "second law", "third law",
+        "gravitation", "floatation", "work", "energy", "power", "sound", "wave", "force", "motion", "velocity", "acceleration"
+    ])
+
+    # 1. NEWTON'S LAWS & FORCES (PHYSICS)
+    if (is_phys and not ("chem" in subj_clean or "math" in subj_clean)) or any(k in top_clean for k in ["newton", "momentum", "f = ma", "f=ma", "inertia", "gravitation", "floatation", "work", "energy", "power", "sound", "force", "motion"]):
         simulation_html = """
         <div style="background: #0F172A; border-radius: 14px; padding: 16px; color: #F8FAFC; font-family: system-ui, sans-serif;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 12px;">
@@ -685,34 +703,34 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
 
             <!-- Applied Force Arrow (Right) -->
             <line x1="340" y1="105" x2="470" y2="105" stroke="#EA580C" stroke-width="4"/>
-            <polygon points="470,98 485,105 470,112" fill="#EA580C"/>
-            <text x="410" y="95" font-size="12" font-weight="bold" fill="#C2410C">F_net = m · a</text>
+            <path d="M 470 98 L 485 105 L 470 112 Z" fill="#EA580C"/>
+            <text x="410" y="95" font-size="12" font-weight="bold" fill="#C2410C">F_net = m * a</text>
 
             <!-- Acceleration Vector Arrow -->
             <line x1="260" y1="45" x2="360" y2="45" stroke="#0284C7" stroke-width="3" stroke-dasharray="4,3"/>
-            <polygon points="360,40 372,45 360,50" fill="#0284C7"/>
-            <text x="310" y="38" font-size="11" font-weight="bold" fill="#0369A1">Acceleration (a ∝ F)</text>
+            <path d="M 360 40 L 372 45 L 360 50 Z" fill="#0284C7"/>
+            <text x="310" y="38" font-size="11" font-weight="bold" fill="#0369A1">Acceleration (a proportional to F)</text>
 
             <!-- Normal Force (Upward) -->
             <line x1="260" y1="70" x2="260" y2="15" stroke="#16A34A" stroke-width="2.5"/>
-            <polygon points="255,15 260,3 265,15" fill="#16A34A"/>
+            <path d="M 255 15 L 260 3 L 265 15 Z" fill="#16A34A"/>
             <text x="272" y="22" font-size="11" font-weight="bold" fill="#15803D">Normal Force (N)</text>
 
             <!-- Gravity Force (Downward) -->
             <line x1="260" y1="140" x2="260" y2="195" stroke="#DC2626" stroke-width="2.5"/>
-            <polygon points="255,195 260,207 265,195" fill="#DC2626"/>
-            <text x="272" y="200" font-size="11" font-weight="bold" fill="#B91C1C">Weight (W = m · g)</text>
+            <path d="M 255 195 L 260 207 L 265 195 Z" fill="#DC2626"/>
+            <text x="272" y="200" font-size="11" font-weight="bold" fill="#B91C1C">Weight (W = m * g)</text>
 
             <!-- Board Examiner Tips Annotation -->
             <rect x="20" y="15" width="140" height="42" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
-            <text x="26" y="30" font-size="9.5" font-weight="bold" fill="#92400E">📋 Board Exam Standard:</text>
+            <text x="26" y="30" font-size="9.5" font-weight="bold" fill="#92400E">Board Exam Standard:</text>
             <text x="26" y="46" font-size="9" fill="#78350F">Always draw F_net and W = mg</text>
         </svg>
         """
         diagram_svg_html = wrap_svg_diagram(diagram_svg, "Newton's 2nd Law Free-Body Diagram (FBD)")
 
-    # 2. EVAPORATION & LATENT HEAT COOLING
-    elif any(k in top_clean for k in ["evaporat", "latent heat", "cooling"]):
+    # 2. CHEMISTRY: EVAPORATION, STATES OF MATTER & MOLECULES
+    elif is_chem and not any(k in top_clean for k in ["structure of the atom", "bohr", "rutherford", "electron", "proton", "neutron"]):
         simulation_html = """
         <div style="background: #0F172A; border-radius: 14px; padding: 16px; color: #F8FAFC; font-family: system-ui, sans-serif;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 12px;">
@@ -1201,25 +1219,26 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
             <path d="M 124 100 Q 86 135 125 186 L 215 186 Q 254 135 216 100 Z" fill="#93C5FD" opacity="0.8"/>
             <text x="170" y="145" font-size="12" font-weight="bold" fill="#1E40AF" text-anchor="middle">Water (Cooler)</text>
 
-            <!-- Pores & Escaping Vapor -->
+            <!-- Pores and Escaping Vapor Arrow Left -->
             <line x1="82" y1="130" x2="42" y2="120" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="3,3"/>
-            <polygon points="42,116 32,120 42,124" fill="#0284C7"/>
-            <text x="35" y="105" font-size="10" font-weight="bold" fill="#0369A1">Vapor escaping</text>
+            <path d="M 42 116 L 30 120 L 42 124 Z" fill="#0284C7"/>
+            <text x="35" y="105" font-size="10" font-weight="bold" fill="#0369A1">Vapor Escaping</text>
             <text x="35" y="140" font-size="9" fill="#0284C7">via Microscopic Pores</text>
 
+            <!-- Latent Heat Drawn Arrow Right -->
             <line x1="258" y1="130" x2="298" y2="120" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="3,3"/>
-            <polygon points="298,116 308,120 298,124" fill="#0284C7"/>
+            <path d="M 298 116 L 310 120 L 298 124 Z" fill="#0284C7"/>
             <text x="312" y="115" font-size="10" font-weight="bold" fill="#0369A1">Latent Heat Drawn</text>
-            <text x="312" y="132" font-size="9" fill="#0284C7">from Pot & Water</text>
+            <text x="312" y="132" font-size="9" fill="#0284C7">from Pot &amp; Water</text>
 
             <!-- 4 Factor Comparison Card -->
             <rect x="330" y="20" width="195" height="180" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
-            <text x="340" y="42" font-size="12" font-weight="bold" fill="#1E40AF">📊 4 Determinant Factors:</text>
-            <text x="340" y="70" font-size="10.5" fill="#1E293B">1. Surface Area ⬆️ ⟹ Rate ⬆️</text>
-            <text x="340" y="95" font-size="10.5" fill="#1E293B">2. Temperature ⬆️ ⟹ Rate ⬆️</text>
-            <text x="340" y="120" font-size="10.5" fill="#1E293B">3. Wind Speed ⬆️ ⟹ Rate ⬆️</text>
-            <text x="340" y="145" font-size="10.5" fill="#DC2626" font-weight="bold">4. Humidity ⬆️ ⟹ Rate ⬇️</text>
-            <text x="340" y="178" font-size="9.5" fill="#059669" font-weight="bold">✓ Latent Heat: Q = m · L_v</text>
+            <text x="340" y="42" font-size="12" font-weight="bold" fill="#1E40AF">4 Determinant Factors:</text>
+            <text x="340" y="70" font-size="10.5" fill="#1E293B">1. Surface Area: High -&gt; Rate High</text>
+            <text x="340" y="95" font-size="10.5" fill="#1E293B">2. Temperature: High -&gt; Rate High</text>
+            <text x="340" y="120" font-size="10.5" fill="#1E293B">3. Wind Speed: High -&gt; Rate High</text>
+            <text x="340" y="145" font-size="10.5" fill="#DC2626" font-weight="bold">4. Humidity: High -&gt; Rate Low</text>
+            <text x="340" y="178" font-size="9.5" fill="#059669" font-weight="bold">Latent Heat: Q = m * L_v</text>
         </svg>
         """
         diagram_svg_html = wrap_svg_diagram(diagram_svg, "Evaporation & Latent Heat Cooling Anatomy")
@@ -1700,27 +1719,27 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
 
             <!-- Most passed straight -->
             <line x1="80" y1="95" x2="480" y2="95" stroke="#16A34A" stroke-width="2.5"/>
-            <polygon points="480,90 492,95 480,100" fill="#16A34A"/>
+            <path d="M 480 90 L 492 95 L 480 100 Z" fill="#16A34A"/>
             <text x="350" y="88" font-size="10" font-weight="bold" fill="#15803D">99.9% Pass Undeflected (Empty Space)</text>
 
             <line x1="80" y1="125" x2="480" y2="125" stroke="#16A34A" stroke-width="2.5"/>
-            <polygon points="480,120 492,125 480,130" fill="#16A34A"/>
+            <path d="M 480 120 L 492 125 L 480 130 Z" fill="#16A34A"/>
 
             <!-- Deflected by small angle -->
             <path d="M 80 110 L 244 110 Q 255 108 380 60" fill="none" stroke="#2563EB" stroke-width="2.5"/>
-            <polygon points="380,55 392,56 385,67" fill="#2563EB"/>
+            <path d="M 380 55 L 392 56 L 385 67 Z" fill="#2563EB"/>
             <text x="320" y="48" font-size="10" font-weight="bold" fill="#1D4ED8">Deflected (Near Positive Nucleus)</text>
 
             <!-- Rebounded 180 deg -->
             <path d="M 80 102 L 244 102 L 110 148" fill="none" stroke="#DC2626" stroke-width="2.5"/>
-            <polygon points="110,140 100,152 115,152" fill="#DC2626"/>
+            <path d="M 110 140 L 100 152 L 115 152 Z" fill="#DC2626"/>
             <text x="120" y="172" font-size="10" font-weight="bold" fill="#B91C1C">1 in 12,000 Rebounds (Direct Hit on Nucleus)</text>
         </svg>
         """
         diagram_svg_html = wrap_svg_diagram(diagram_svg, "Rutherford Alpha Scattering Experiment Setup")
 
     # 4. MATHEMATICS: LINEAR EQUATIONS / COORDINATES / REAL NUMBERS
-    elif any(k in top_clean for k in ["linear equation", "two variables", "rational", "exponent", "coordinate", "graph"]):
+    elif is_math or any(k in top_clean for k in ["linear equation", "two variables", "rational", "exponent", "coordinate", "graph", "polynomial", "factorization", "number"]):
         simulation_html = """
         <div style="background: #0F172A; border-radius: 14px; padding: 16px; color: #F8FAFC; font-family: system-ui, sans-serif;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 12px;">
@@ -2117,21 +2136,21 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         <svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; border-radius: 12px; background: #F8FAFC; border: 1.5px solid #CBD5E1;">
             <!-- Real Number Venn Diagram -->
             <rect x="20" y="20" width="500" height="180" rx="14" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>
-            <text x="40" y="42" font-size="13" font-weight="bold" fill="#334155">Real Numbers Set (ℝ)</text>
+            <text x="40" y="42" font-size="13" font-weight="bold" fill="#334155">Real Numbers Set (R)</text>
 
             <!-- Rational Numbers Oval -->
             <ellipse cx="180" cy="115" rx="140" ry="65" fill="#DBEAFE" stroke="#2563EB" stroke-width="2.5"/>
-            <text x="180" y="80" font-size="13" font-weight="bold" fill="#1E40AF" text-anchor="middle">Rational Numbers ℚ (p/q)</text>
-            <text x="180" y="105" font-size="11" fill="#1D4ED8" text-anchor="middle">Integers ℤ (...-2, -1, 0, 1, 2...)</text>
+            <text x="180" y="80" font-size="13" font-weight="bold" fill="#1E40AF" text-anchor="middle">Rational Numbers Q (p/q, q != 0)</text>
+            <text x="180" y="105" font-size="11" fill="#1D4ED8" text-anchor="middle">Integers Z (...-2, -1, 0, 1, 2...)</text>
             <text x="180" y="125" font-size="11" fill="#1D4ED8" text-anchor="middle">Fractions: 1/2, 3/8, -4/5</text>
-            <text x="180" y="145" font-size="10.5" fill="#1E3A8A" text-anchor="middle">Repeating Decimals: 0.3̄ = 1/3</text>
+            <text x="180" y="145" font-size="10.5" fill="#1E3A8A" text-anchor="middle">Repeating Decimals: 0.333... = 1/3</text>
 
             <!-- Irrational Numbers Oval -->
             <ellipse cx="400" cy="115" rx="95" ry="65" fill="#FEF3C7" stroke="#D97706" stroke-width="2.5"/>
-            <text x="400" y="80" font-size="12.5" font-weight="bold" fill="#92400E" text-anchor="middle">Irrational ℚ'</text>
-            <text x="400" y="105" font-size="11" fill="#78350F" text-anchor="middle">Non-Terminating &</text>
+            <text x="400" y="80" font-size="12.5" font-weight="bold" fill="#92400E" text-anchor="middle">Irrational Q-prime</text>
+            <text x="400" y="105" font-size="11" fill="#78350F" text-anchor="middle">Non-Terminating &amp;</text>
             <text x="400" y="125" font-size="11" fill="#78350F" text-anchor="middle">Non-Recurring</text>
-            <text x="400" y="150" font-size="12" font-weight="bold" fill="#B45309" text-anchor="middle">√2, √3, √5, π</text>
+            <text x="400" y="150" font-size="12" font-weight="bold" fill="#B45309" text-anchor="middle">sqrt(2), sqrt(3), pi</text>
         </svg>
         """
         diagram_svg_html = wrap_svg_diagram(diagram_svg, "Real Number System & Decimal Expansions")
