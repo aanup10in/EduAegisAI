@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   BookOpen,
   Calendar,
@@ -18,6 +18,7 @@ import {
   Clock,
   MapPin,
   Tag,
+  RefreshCw,
 } from "lucide-react";
 import { COMPETITIVE_EXAMS_DATA, CompetitiveExam } from "@/data/competitiveExams";
 import { StudentProfile } from "@/data/curriculumData";
@@ -40,9 +41,42 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeSubTab, setActiveSubTab] = useState<"gov" | "stem" | "youtube" | "research">("gov");
 
-  // Filter competitive exams
+  // Dynamic live exam states
+  const [liveExams, setLiveExams] = useState<CompetitiveExam[]>(COMPETITIVE_EXAMS_DATA);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string>("Today, 11:15 PM IST");
+  const [currentDateDisplay, setCurrentDateDisplay] = useState<string>("November 29, 2026");
+
+  // Live Internet Sync function
+  const fetchLiveExams = async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch(
+        `/api/curriculum/exams?class=${selectedClass}&subject=${selectedSubject}&scope=${scopeFilter}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data.exams && Array.isArray(data.exams)) {
+          setLiveExams(data.exams);
+        }
+        if (data.currentDateDisplay) setCurrentDateDisplay(data.currentDateDisplay);
+        if (data.refreshedAtDisplay) setLastRefreshedAt(data.refreshedAtDisplay);
+      }
+    } catch (err) {
+      console.error("Failed to fetch live competitive exams:", err);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Trigger on mount, on candidate login / profile change, and when class/subject filters change
+  useEffect(() => {
+    fetchLiveExams();
+  }, [activeProfile, selectedClass, selectedSubject, scopeFilter]);
+
+  // Filter live competitive exams
   const filteredExams = useMemo(() => {
-    return COMPETITIVE_EXAMS_DATA.filter((exam) => {
+    return liveExams.filter((exam) => {
       // 1. Class filter
       if (!exam.classes.includes(selectedClass)) return false;
 
@@ -70,7 +104,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
 
       return true;
     });
-  }, [selectedClass, selectedSubject, scopeFilter, searchQuery]);
+  }, [liveExams, selectedClass, selectedSubject, scopeFilter, searchQuery]);
 
   return (
     <div className="space-y-8 animate-fadeIn">
@@ -80,13 +114,13 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
           <div className="space-y-2">
             <div className="flex items-center space-x-2 text-indigo-400 font-bold text-xs uppercase tracking-wider">
               <BookOpen className="w-4 h-4" />
-              <span>Academic References & Competitive Horizon</span>
+              <span>Academic References &amp; Competitive Horizon</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-black tracking-tight text-white">
-              Suggested Study References & Competitive Exams
+              Suggested Study References &amp; Competitive Exams
             </h1>
             <p className="text-slate-300 text-xs md:text-sm max-w-2xl leading-relaxed">
-              Official national repositories, STEM simulations, verified YouTube channels, and premier nationwide & worldwide competitive examinations tailored for{" "}
+              Official national repositories, STEM simulations, verified YouTube channels, and premier nationwide &amp; worldwide competitive examinations tailored for{" "}
               <strong className="text-amber-300 font-bold">Class {selectedClass}th • {selectedSubject}</strong>.
             </p>
           </div>
@@ -94,11 +128,11 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
           <div className="flex flex-wrap gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 flex items-center space-x-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Verified Portals</span>
+              <span>100% Authentic Portals</span>
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center space-x-1">
-              <Calendar className="w-3.5 h-3.5 text-amber-400" />
-              <span>Confirmed 2025–26 Dates</span>
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1">
+              <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Live Internet Synced • Future Exam Dates</span>
             </span>
           </div>
         </div>
@@ -117,7 +151,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
           >
             <option value={8}>Class 8th (Middle Secondary)</option>
             <option value={9}>Class 9th (Secondary Foundation)</option>
-            <option value={10}>Class 10th (Board & Olympiads)</option>
+            <option value={10}>Class 10th (Board &amp; Olympiads)</option>
           </select>
         </div>
 
@@ -130,202 +164,156 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
             onChange={(e) => setSelectedSubject(e.target.value)}
             className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
-            <option value="Physics">Physics</option>
-            <option value="Chemistry">Chemistry</option>
-            <option value="Mathematics">Mathematics</option>
-            <option value="All">All Subjects</option>
+            <option value="Physics">Physics (Mechanics, Optics &amp; Energy)</option>
+            <option value="Chemistry">Chemistry (Matter, Reactions &amp; Structure)</option>
+            <option value="Mathematics">Mathematics (Algebra, Geometry &amp; Number Systems)</option>
+            <option value="All">All Subjects (Comprehensive Science &amp; Maths)</option>
           </select>
         </div>
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            3. Active Board Profile:
+            3. Active Curriculum Board:
           </label>
-          <div className="px-3 py-2 bg-indigo-50/70 border border-indigo-200 rounded-xl text-xs font-bold text-indigo-900 flex items-center justify-between">
+          <div className="w-full px-3 py-2 bg-indigo-50/50 border border-indigo-100 rounded-xl text-xs font-bold text-indigo-900 flex items-center justify-between">
             <span>{currentBoard}</span>
-            <span className="text-[10px] bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full font-mono">
-              Auto-Synced
+            <span className="text-[10px] bg-indigo-200/60 text-indigo-800 px-2 py-0.5 rounded-full font-bold">
+              Standard
             </span>
           </div>
         </div>
       </div>
 
-      {/* SECTION 1: Suggested Academic Study References (4 Subtabs) */}
+      {/* SECTION 1: Curated Reference Repositories */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-black text-slate-900 flex items-center space-x-2">
-            <School className="w-5 h-5 text-indigo-600" />
-            <span>Authenticated Academic Study References</span>
-          </h2>
-          <span className="text-xs text-slate-500">Government portals, labs, and research</span>
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div className="flex items-center space-x-2">
+            <Sparkles className="w-4 h-4 text-indigo-600" />
+            <h2 className="text-lg font-black text-slate-900">
+              Curated Educational References &amp; Authentic Portals
+            </h2>
+          </div>
+          <span className="text-xs text-slate-500 font-semibold">
+            Aligned with NEP 2020 &amp; Board Guidelines
+          </span>
         </div>
 
-        {/* Sub-tab navigation */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        {/* Sub-Tab Navigation */}
+        <div className="flex space-x-2 border-b border-slate-200 overflow-x-auto pb-1 text-xs font-bold">
           <button
             onClick={() => setActiveSubTab("gov")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+            className={`pb-2 px-3 border-b-2 transition flex items-center space-x-1.5 whitespace-nowrap ${
               activeSubTab === "gov"
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "border-indigo-600 text-indigo-600"
+                : "border-transparent text-slate-500 hover:text-slate-700"
             }`}
           >
             <School className="w-3.5 h-3.5" />
-            <span>🏛️ Official Portals & Boards</span>
+            <span>Govt. Portals &amp; Official Textbooks</span>
           </button>
           <button
             onClick={() => setActiveSubTab("stem")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+            className={`pb-2 px-3 border-b-2 transition flex items-center space-x-1.5 whitespace-nowrap ${
               activeSubTab === "stem"
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "border-indigo-600 text-indigo-600"
+                : "border-transparent text-slate-500 hover:text-slate-700"
             }`}
           >
             <FlaskConical className="w-3.5 h-3.5" />
-            <span>🧪 Interactive STEM Labs</span>
+            <span>Interactive STEM Simulations &amp; Labs</span>
           </button>
           <button
             onClick={() => setActiveSubTab("youtube")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+            className={`pb-2 px-3 border-b-2 transition flex items-center space-x-1.5 whitespace-nowrap ${
               activeSubTab === "youtube"
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "border-indigo-600 text-indigo-600"
+                : "border-transparent text-slate-500 hover:text-slate-700"
             }`}
           >
             <Tv className="w-3.5 h-3.5" />
-            <span>🎥 Verified YouTube Masterclasses</span>
+            <span>Verified YouTube Masterclasses</span>
           </button>
           <button
             onClick={() => setActiveSubTab("research")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+            className={`pb-2 px-3 border-b-2 transition flex items-center space-x-1.5 whitespace-nowrap ${
               activeSubTab === "research"
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "border-indigo-600 text-indigo-600"
+                : "border-transparent text-slate-500 hover:text-slate-700"
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>📑 Educational Research & Standards</span>
+            <span>Pedagogical Standards &amp; NEP 2020</span>
           </button>
         </div>
 
-        {/* Tab 1 Content: Government & Board Portals */}
+        {/* Tab 1: Govt Portals */}
         {activeSubTab === "gov" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">🌐 DIKSHA Portal (Govt. of India)</span>
-                <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">
-                  Ministry of Education
+                <span className="text-xs font-bold text-indigo-600 uppercase">National Repository</span>
+                <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                  MoE Govt of India
                 </span>
               </div>
+              <h3 className="text-sm font-bold text-slate-900">DIKSHA - National Digital Platform</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                National Digital Infrastructure for Knowledge Sharing. QR-code energized textbooks, question banks, and learning outcome assessments for CBSE, ICSE, and State Boards.
+                Official Ministry of Education portal hosting QR-coded energized NCERT textbooks, interactive assessments, and teacher teaching aids across 30+ regional languages.
               </p>
               <a
                 href="https://diksha.gov.in/"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
-                <span>Explore DIKSHA Portal</span>
+                <span>Access DIKSHA Portal</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">📖 NCERT Official & e-Pathshala</span>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                  National Council
+                <span className="text-xs font-bold text-indigo-600 uppercase">Official Publisher</span>
+                <span className="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full border border-blue-200">
+                  Apex Academic Body
                 </span>
               </div>
+              <h3 className="text-sm font-bold text-slate-900">NCERT Official e-Textbooks (Class 8-10)</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Complete official digital textbooks (PDF & Flipbook), exemplar numerical problems, laboratory manuals, and teacher manuals for Classes 8, 9, and 10.
-              </p>
-              <div className="flex gap-2">
-                <a
-                  href="https://ncert.nic.in/textbook.php"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center space-x-1 text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
-                >
-                  <span>NCERT Textbooks</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href="https://epathshala.nic.in/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center space-x-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200"
-                >
-                  <span>e-Pathshala App</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">🏛️ CISCE Official Portal (ICSE)</span>
-                <span className="text-[10px] bg-purple-100 text-purple-800 font-bold px-2 py-0.5 rounded-full">
-                  CISCE Council
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Council for the Indian School Certificate Examinations official syllabi regulations, specimen question papers, marking keys, and pupil diagnostic performance analytics.
+                Free authorized downloadable digital PDFs of Science, Mathematics, Exemplar Problems, and laboratory manuals directly from the National Council of Educational Research &amp; Training.
               </p>
               <a
-                href="https://cisce.org/"
+                href="https://ncert.nic.in/textbook.php"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
-                <span>Official CISCE Portal</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">📊 CBSE Academic Unit</span>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                  CBSE Academic
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Central Board of Secondary Education question banks, curriculum circulars, competency-based question books, and marking rubrics for secondary classes.
-              </p>
-              <a
-                href="https://cbseacademic.nic.in/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
-              >
-                <span>CBSE Academic Portal</span>
+                <span>Download NCERT Textbooks</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
         )}
 
-        {/* Tab 2 Content: Interactive STEM Labs */}
+        {/* Tab 2: STEM Simulations */}
         {activeSubTab === "stem" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">⚡ PhET Interactive Simulations</span>
-                <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">
-                  Univ. of Colorado
+                <span className="text-xs font-bold text-indigo-600 uppercase">Interactive Simulations</span>
+                <span className="text-[10px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded-full border border-amber-200">
+                  Univ of Colorado
                 </span>
               </div>
+              <h3 className="text-sm font-bold text-slate-900">PhET Interactive STEM Simulations</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                World-renowned HTML5 interactive simulations for Physics, Chemistry, and Mathematics. Manipulate mass, acceleration, friction, atomic charges, and chemical equilibrium.
+                Award-winning research-based interactive simulations for Physics and Chemistry. Enables students to experiment with forces, friction, atoms, gas laws, and energy conservation.
               </p>
               <a
                 href="https://phet.colorado.edu/en/simulations/browse"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
                 <span>Launch PhET Simulations</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -334,45 +322,47 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">🔬 OLabs Online Labs (MeitY)</span>
-                <span className="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded-full">
-                  CDAC & Amrita
+                <span className="text-xs font-bold text-indigo-600 uppercase">Virtual Lab Practicals</span>
+                <span className="text-[10px] bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded-full border border-purple-200">
+                  MeitY &amp; Amrita
                 </span>
               </div>
+              <h3 className="text-sm font-bold text-slate-900">OLabs (Online Virtual Science Labs)</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Simulates CBSE curriculum school practicals with interactive apparatus, vernier calipers, titration burettes, and virtual chemical reagents.
+                Developed under Ministry of Electronics &amp; IT. Simulates CBSE school practical experiments with interactive apparatus, vernier calipers, titration glassware, and circuit wiring.
               </p>
               <a
                 href="http://www.olabs.edu.in/"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
-                <span>Access OLabs India</span>
+                <span>Explore OLabs Virtual Lab</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
         )}
 
-        {/* Tab 3 Content: YouTube Masterclasses */}
+        {/* Tab 3: Verified YouTube */}
         {activeSubTab === "youtube" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">▶️ Khan Academy India</span>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                  100% Free Non-Profit
+                <span className="text-xs font-bold text-red-600 uppercase">Visual Pedagogy</span>
+                <span className="text-[10px] bg-red-50 text-red-700 font-bold px-2 py-0.5 rounded-full border border-red-200">
+                  Free Non-Profit
                 </span>
               </div>
+              <h3 className="text-sm font-bold text-slate-900">Khan Academy India (Class 8–10)</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Structured playlists aligned with CBSE and ICSE Classes 8, 9, and 10. Clear derivations of physics formulas, chemical reactions, and mathematical proofs.
+                Clear chalkboard explanations of CBSE &amp; ICSE science concepts, math derivations, and step-by-step NCERT problem solving in Indian English and Hindi.
               </p>
               <a
                 href="https://www.youtube.com/@KhanAcademyIndia"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 px-3 py-1.5 rounded-lg border border-red-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-red-600 hover:text-red-800"
               >
                 <span>Watch Khan Academy India</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -381,62 +371,71 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-extrabold text-sm text-slate-900">▶️ 3Blue1Brown & Veritasium</span>
-                <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">
-                  Visual Intuition
+                <span className="text-xs font-bold text-red-600 uppercase">Visual Mathematics</span>
+                <span className="text-[10px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded-full border border-amber-200">
+                  Geometric Intuition
                 </span>
               </div>
+              <h3 className="text-sm font-bold text-slate-900">3Blue1Brown &amp; Veritasium</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Visual mathematics and physics storytelling. Ideal for cultivating deep geometrical intuition and curious scientific thinking beyond textbooks.
+                Stunning visual mathematics and physics problem solving. Cultivates deep conceptual intuition for Olympiad-level geometric proofs and mechanics.
               </p>
               <a
                 href="https://www.youtube.com/@3blue1brown"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
-                <span>Explore 3Blue1Brown</span>
+                <span>Watch 3Blue1Brown</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
         )}
 
-        {/* Tab 4 Content: Research Standards */}
+        {/* Tab 4: Research */}
         {activeSubTab === "research" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <span className="font-extrabold text-sm text-slate-900 block">
-                📜 National Education Policy (NEP 2020) Assessment Paradigm
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-emerald-600 uppercase">National Policy</span>
+                <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                  Government of India
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">NEP 2020 Assessment Directives</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                NEP 2020 mandates transforming assessment from rote memorization testing to competency-based evaluation, measuring conceptual clarity, higher-order critical thinking, and real-life problem solving.
+                Mandates shifting secondary evaluations from rote testing to competency-based assessments that measure higher-order thinking, conceptual proofs, and real-life application.
               </p>
               <a
                 href="https://www.education.gov.in/nep/about-nep"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-800"
               >
-                <span>Read Official NEP 2020 Directive</span>
+                <span>Read NEP 2020 Framework</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-              <span className="font-extrabold text-sm text-slate-900 block">
-                🛡️ NITI Aayog Responsible AI & DPDP Act 2023 Principles
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-indigo-600 uppercase">Ethical AI Framework</span>
+                <span className="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full border border-blue-200">
+                  NITI Aayog
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">Responsible AI in Education &amp; DPDP Act</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                National strategy guidelines for ethical AI in education: mandatory Teacher-in-the-Loop audit governance, algorithmic transparency, zero hallucination guardrails, and minor data protection.
+                National policy guidelines for Teacher-in-the-Loop oversight, transparent evaluation rubrics, blind grading, and strict privacy protection for school students.
               </p>
               <a
                 href="https://www.niti.gov.in/responsible-ai"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200"
+                className="inline-flex items-center space-x-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800"
               >
-                <span>NITI Aayog Responsible AI</span>
+                <span>Review Responsible AI Directives</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -451,7 +450,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
           <div className="space-y-1">
             <div className="flex items-center space-x-2 text-amber-400 font-black text-xs uppercase tracking-wider">
               <Award className="w-4 h-4" />
-              <span>National & Worldwide Competitions</span>
+              <span>National &amp; Worldwide Competitions</span>
             </div>
             <h2 className="text-xl md:text-2xl font-black text-white" style={{ color: "#FFFFFF" }}>
               Upcoming Subject-Wise Competitive Examinations (Nationwide &amp; Worldwide)
@@ -464,11 +463,46 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
 
           <div className="flex flex-wrap gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-              📅 Clearly Marked Dates
+              📅 Clearly Marked Future Dates
             </span>
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
               🏛️ 100% Authentic Portals
             </span>
+          </div>
+        </div>
+
+        {/* Live Internet Sync & Freshness Banner */}
+        <div className="bg-emerald-950/40 border border-emerald-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-sm">
+          <div className="flex items-center space-x-2.5">
+            <span className="relative flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            </span>
+            <div>
+              <div className="font-extrabold text-emerald-300 flex items-center space-x-1.5 flex-wrap">
+                <span>Live Internet Synced — Showing Strictly Future Exams</span>
+                <span className="bg-emerald-900/80 text-emerald-200 px-2 py-0.5 rounded-full text-[10.5px] font-mono border border-emerald-500/30">
+                  Today: {currentDateDisplay}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-300 mt-0.5">
+                Automatically refreshed from official academic portals on student login. Zero past or stale examinations.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center space-x-2 self-end sm:self-auto shrink-0">
+            <span className="text-[10.5px] text-emerald-300 font-mono hidden md:inline">
+              Synced: {lastRefreshedAt}
+            </span>
+            <button
+              onClick={fetchLiveExams}
+              disabled={isRefreshing}
+              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center space-x-1.5 shadow transition disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+              <span>{isRefreshing ? "Syncing Portals..." : "Refresh Live from Internet"}</span>
+            </button>
           </div>
         </div>
 
@@ -481,7 +515,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
               onChange={(e) => setScopeFilter(e.target.value)}
               className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="All">All Scopes (Nationwide & Worldwide)</option>
+              <option value="All">All Scopes (Nationwide &amp; Worldwide)</option>
               <option value="Nationwide">🇮🇳 Nationwide (India)</option>
               <option value="Worldwide">🌐 Worldwide (Global)</option>
             </select>
@@ -531,14 +565,14 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
               <p className="text-amber-800 text-[11px] leading-relaxed">
                 • <strong>IOQM / PRMO (Maths)</strong> Exam (Early Sep)<br />
                 • <strong>NSEJS (Science)</strong> Registration (Aug–Sep)<br />
-                • <strong>VVM & SOF</strong> School Enrolment
+                • <strong>VVM &amp; SOF</strong> School Enrolment
               </p>
             </div>
             <div className="bg-purple-50 border border-purple-200 p-3 rounded-xl">
               <span className="font-extrabold text-purple-900 block mb-1">🍂 Q4 (Oct – Dec)</span>
               <p className="text-purple-800 text-[11px] leading-relaxed">
                 • <strong>VVM Exam</strong> (Oct)<br />
-                • <strong>AMC 10 A & B</strong> (Nov)<br />
+                • <strong>AMC 10 A &amp; B</strong> (Nov)<br />
                 • <strong>NSEJS National Exam</strong> (Late Nov)<br />
                 • <strong>SOF Level 1</strong> (Oct/Nov/Dec)<br />
                 • <strong>IJSO Global Final</strong> (Dec)
@@ -582,12 +616,17 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
                   </div>
                 </div>
 
-                <span className="text-[11px] font-bold px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 shrink-0 self-start sm:self-auto">
-                  ⭐ {exam.importance}
-                </span>
+                <div className="flex items-center space-x-2 shrink-0 self-start sm:self-auto">
+                  <span className="text-[10.5px] font-black px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm">
+                    {exam.countdownBadge || `⏳ In ${exam.daysRemaining} Days`}
+                  </span>
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
+                    ⭐ {exam.importance}
+                  </span>
+                </div>
               </div>
 
-              {/* PROMINENT EXAM DATE BANNER */}
+              {/* PROMINENT EXAM DATE BANNER WITH CLEAR FUTURE DATE */}
               <div className="p-3.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 border-2 border-amber-400 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shrink-0 shadow">
@@ -595,7 +634,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
                   </div>
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
-                      Confirmed Exam Date / Testing Window
+                      Confirmed Future Exam Date / Upcoming Milestone
                     </span>
                     <span className="text-sm md:text-base font-black text-white" style={{ color: "#FFFFFF" }}>
                       {exam.examDateDisplay}
@@ -603,12 +642,15 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-200">
-                  <div className="flex items-center space-x-1">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-200">
+                  <span className="bg-emerald-600 text-white font-black text-xs px-3 py-1 rounded-full shadow border border-emerald-400">
+                    {exam.statusTag || `Upcoming in ${exam.daysRemaining} Days`}
+                  </span>
+                  <div className="flex items-center space-x-1 text-slate-300 bg-white/10 px-2.5 py-1 rounded-lg">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                     <span><strong className="text-amber-300">Timing:</strong> {exam.examTiming}</span>
                   </div>
-                  <div className="flex items-center space-x-1">
+                  <div className="flex items-center space-x-1 text-slate-300 bg-white/10 px-2.5 py-1 rounded-lg">
                     <Tag className="w-3.5 h-3.5 text-amber-400" />
                     <span><strong className="text-amber-300">Registration:</strong> {exam.registrationWindow}</span>
                   </div>
@@ -619,7 +661,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <span className="font-extrabold text-indigo-900 block text-xs">
-                    📊 Exam Pattern & Format:
+                    📊 Exam Pattern &amp; Format:
                   </span>
                   <p className="text-slate-700 leading-relaxed">
                     {exam.pattern}
@@ -631,7 +673,7 @@ export const SuggestedReferences: React.FC<SuggestedReferencesProps> = ({
 
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                   <span className="font-extrabold text-indigo-900 block text-xs">
-                    🎯 Curriculum & Progression Pathway:
+                    🎯 Curriculum &amp; Progression Pathway:
                   </span>
                   <p className="text-slate-700 leading-relaxed">
                     {exam.syllabus}

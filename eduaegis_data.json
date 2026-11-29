@@ -10,7 +10,8 @@
       "phone": "+91 98765 43210",
       "cityState": "Bangalore, Karnataka",
       "createdAt": "2025-11-15T10:00:00Z",
-      "role": "student"
+      "role": "student",
+      "password": "Eduaegis123"
     },
     {
       "id": "STU-102",
@@ -45,6 +46,18 @@
       "board": "CBSE (All India)",
       "cityState": "Pune",
       "email": "daksh@gmail.com",
+      "phone": "+91 98000 00000"
+    },
+    {
+      "id": "STU-105",
+      "username": "Aarna",
+      "name": "Aarna Gupta",
+      "role": "student",
+      "password": "Aarna@1",
+      "studentClass": 9,
+      "board": "ICSE / CISCE",
+      "cityState": "Pune",
+      "email": "aarna@aarna.com",
       "phone": "+91 98000 00000"
     }
   ],
@@ -1059,17 +1072,19 @@
         "Mathematics"
       ],
       "email": "akanksha.singh@eduaegis.org",
-      "department": "Department of Chemical & Mathematical Sciences"
+      "department": "Department of Chemical & Mathematical Sciences",
+      "password": "eduaegis123"
     }
   ],
   "passwords": {
-    "Anup": "eduaegis123",
+    "Anup": "Eduaegis123",
     "Nandita": "eduaegis123",
     "Ankur": "eduaegis123",
     "Akanksha": "eduaegis123",
-    "Admin": "eduaegis123",
+    "Admin": "Admin@1",
     "Daksh_1": "Daksh@123",
-    "Daksh": "daksh@123"
+    "Daksh": "daksh@123",
+    "Aarna": "Aarna@1"
   },
   "objective_submissions": [
     {

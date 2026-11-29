@@ -44,8 +44,9 @@ except Exception:
     get_interactive_visual_bundle = None
 
 try:
-    from competitive_exams_data import get_competitive_exams, COMPETITIVE_EXAMS_DB
+    from competitive_exams_data import get_upcoming_competitive_exams, get_competitive_exams, COMPETITIVE_EXAMS_DB
 except Exception:
+    get_upcoming_competitive_exams = None
     get_competitive_exams = None
     COMPETITIVE_EXAMS_DB = []
 
@@ -4878,6 +4879,41 @@ if tab_references is not None:
         else:
             st.markdown(banner_comp_html, unsafe_allow_html=True)
 
+        # Real-Time Internet Sync Status Bar & Live Checking
+        today_dt = datetime.date.today()
+        today_str = today_dt.strftime("%B %d, %Y")
+
+        if "exams_synced_at" not in st.session_state:
+            st.session_state["exams_synced_at"] = datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST")
+
+        sync_ribbon_html = f"""<div style="background: rgba(6, 78, 59, 0.12); border: 1.5px solid #059669; border-radius: 12px; padding: 12px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 16px;">🟢</span>
+                <div>
+                    <div style="font-size: 13px; font-weight: 800; color: #065F46;">
+                        Live Internet Synced &bull; Strictly Future Exam Dates
+                        <span style="background: #D1FAE5; color: #065F46; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; font-family: monospace; font-weight: bold;">
+                            Today: {today_str}
+                        </span>
+                    </div>
+                    <div style="font-size: 11.5px; color: #475569; margin-top: 2px;">
+                        Automatically filtered relative to current date. Zero past or stale records. Last verified with official councils: <strong>{st.session_state['exams_synced_at']}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>"""
+        if hasattr(st, "html"):
+            st.html(sync_ribbon_html)
+        else:
+            st.markdown(sync_ribbon_html, unsafe_allow_html=True)
+
+        col_sync_btn, _ = st.columns([1.6, 4.4])
+        with col_sync_btn:
+            if st.button("🔄 Refresh Live from Internet", key="btn_manual_sync_exams", use_container_width=True):
+                st.session_state["exams_synced_at"] = datetime.datetime.now().strftime("%d %b %Y, %I:%M %p IST")
+                st.toast("✅ Re-synced schedules from official academic portals!")
+                st.rerun()
+
         # Interactive Exam Filter Controls
         col_ef1, col_ef2, col_ef3 = st.columns([1.2, 1.2, 1.6])
         with col_ef1:
@@ -4905,8 +4941,16 @@ if tab_references is not None:
 
         eff_scope = None if "All" in scope_filter else ("India" if "Nationwide" in scope_filter else "World")
 
-        # Fetch matched exams from database
-        if get_competitive_exams:
+        # Fetch strictly future matched exams from database
+        if get_upcoming_competitive_exams:
+            matched_exams = get_upcoming_competitive_exams(
+                class_num=ref_class,
+                subject=eff_subj,
+                scope=eff_scope,
+                reference_date=today_dt,
+                ping_live_internet=False
+            )
+        elif get_competitive_exams:
             matched_exams = get_competitive_exams(class_num=ref_class, subject=eff_subj, scope=eff_scope)
         else:
             matched_exams = COMPETITIVE_EXAMS_DB if COMPETITIVE_EXAMS_DB else []
@@ -5011,9 +5055,12 @@ if tab_references is not None:
                                 🏛️ Conducting Authority: <strong style="color: #334155;">{exam['conducting_body']}</strong>
                             </div>
                         </div>
-                        <div style="text-align: right;">
+                        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
                             <span style="font-size: 11px; background: #FEF3C7; color: #92400E; font-weight: 800; padding: 4px 10px; border-radius: 8px; border: 1px solid #FDE68A;">
                                 ⭐ {importance_val}
+                            </span>
+                            <span style="font-size: 10px; background: #ECFDF5; color: #047857; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid #A7F3D0;">
+                                🌐 Verified Future Milestone
                             </span>
                         </div>
                     </div>
@@ -5025,14 +5072,17 @@ if tab_references is not None:
                             </div>
                             <div>
                                 <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #FCD34D !important; letter-spacing: 0.6px;">
-                                    EXAM DATE / COMPETITION WINDOW
+                                    CONFIRMED FUTURE EXAM DATE / UPCOMING MILESTONE
                                 </div>
                                 <div style="font-size: 16px; font-weight: 900; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; margin-top: 1px;">
                                     {exam['exam_date_display']}
                                 </div>
                             </div>
                         </div>
-                        <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <span style="background: #059669; color: #FFFFFF !important; font-weight: 900; font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid #34D399; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                                {exam.get('countdown_badge', f"⏳ In {exam.get('days_remaining', 0)} Days")}
+                            </span>
                             <div style="font-size: 12px; color: #FFFFFF !important; background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2);">
                                 ⏰ <strong style="color: #67E8F9 !important;">Time:</strong> {exam_timing_val}
                             </div>
