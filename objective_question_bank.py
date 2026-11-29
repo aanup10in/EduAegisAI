@@ -1943,6 +1943,442 @@ def get_full_objective_bank():
         }
     ]
 
+
+    # =========================================================================
+    # BIOLOGY OBJECTIVE QUESTION BANKS (CLASSES 8, 9, 10)
+    # =========================================================================
+    # Class 8 Biology
+    ob[(8, "Biology")] = [
+        {
+            "topic": "Cell: Structure & Functions (Plant vs Animal Cell)",
+            "questions": [
+                {
+                    "id": "mcq_8_b1_1",
+                    "question": "Which cellular organelle contains genetic material (chromosomes) and regulates all cellular activities?",
+                    "options": [
+                        "A. Nucleus",
+                        "B. Ribosome",
+                        "C. Endoplasmic Reticulum",
+                        "D. Vacuole"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Nucleus",
+                    "explanation": "The nucleus contains genetic material (DNA/chromosomes) and directs all biochemical metabolic activities of the cell."
+                },
+                {
+                    "id": "mcq_8_b1_2",
+                    "question": "Which of the following structures is present in plant cells but strictly absent in animal cells?",
+                    "options": [
+                        "A. Cellulose Cell Wall",
+                        "B. Plasma Membrane",
+                        "C. Mitochondria",
+                        "D. Cytoplasm"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Cellulose Cell Wall",
+                    "explanation": "Plant cells possess a rigid outer cell wall composed of cellulose for mechanical support and turgor protection, which animal cells lack."
+                },
+                {
+                    "id": "mcq_8_b1_3",
+                    "question": "The jelly-like semi-fluid matrix residing between the plasma membrane and the nucleus is called:",
+                    "options": [
+                        "A. Cytoplasm",
+                        "B. Nucleoplasm",
+                        "C. Protoplast",
+                        "D. Tonoplast"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Cytoplasm",
+                    "explanation": "Cytoplasm is the fluid substance where cellular organelles are suspended and key biochemical reactions take place."
+                },
+                {
+                    "id": "mcq_8_b1_4",
+                    "question": "Which cellular membrane is described as 'selectively permeable' because it regulates the entry and exit of molecules?",
+                    "options": [
+                        "A. Plasma Membrane",
+                        "B. Cell Wall",
+                        "C. Nuclear Envelope",
+                        "D. Endoplasmic Reticulum"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Plasma Membrane",
+                    "explanation": "The plasma membrane is composed of lipids and proteins; it selectively allows only specific ions and organic molecules to pass through."
+                },
+                {
+                    "id": "mcq_8_b1_5",
+                    "question": "The green photosynthetic pigment present inside chloroplasts that absorbs light energy is:",
+                    "options": [
+                        "A. Chlorophyll",
+                        "B. Carotenoid",
+                        "C. Xanthophyll",
+                        "D. Anthocyanin"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Chlorophyll",
+                    "explanation": "Chlorophyll trapped inside thylakoid discs absorbs sunlight photon energy to drive the light reactions of photosynthesis."
+                }
+            ]
+        },
+        {
+            "topic": "Microorganisms: Friend and Foe & Nitrogen Cycle",
+            "questions": [
+                {
+                    "id": "mcq_8_b2_1",
+                    "question": "Which symbiotic bacterium resides in root nodules of leguminous plants to fix atmospheric nitrogen?",
+                    "options": [
+                        "A. Rhizobium",
+                        "B. Lactobacillus",
+                        "C. Escherichia coli",
+                        "D. Acetobacter"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Rhizobium",
+                    "explanation": "Rhizobium bacteria convert inert atmospheric nitrogen (N2) into plant-absorbable nitrogenous compounds (nitrates)."
+                },
+                {
+                    "id": "mcq_8_b2_2",
+                    "question": "The biological process of converting sugars into alcohol and CO2 by yeast in the absence of oxygen is:",
+                    "options": [
+                        "A. Fermentation",
+                        "B. Pasteurization",
+                        "C. Nitrogen Fixation",
+                        "D. Sterilization"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Fermentation",
+                    "explanation": "Fermentation is anaerobic cellular respiration carried out by yeast enzymes, discovered by Louis Pasteur in 1857."
+                },
+                {
+                    "id": "mcq_8_b2_3",
+                    "question": "Who discovered the first widely used clinical antibiotic, Penicillin, derived from Penicillium notatum in 1928?",
+                    "options": [
+                        "A. Alexander Fleming",
+                        "B. Louis Pasteur",
+                        "C. Edward Jenner",
+                        "D. Robert Koch"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Alexander Fleming",
+                    "explanation": "Sir Alexander Fleming discovered Penicillin from Penicillium mould, which inhibits bacterial peptidoglycan cell wall synthesis."
+                },
+                {
+                    "id": "mcq_8_b2_4",
+                    "question": "Which vector insect transmits the microscopic protozoan Plasmodium, the causative agent of Malaria?",
+                    "options": [
+                        "A. Female Anopheles Mosquito",
+                        "B. Male Anopheles Mosquito",
+                        "C. Aedes Mosquito",
+                        "D. Housefly"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Female Anopheles Mosquito",
+                    "explanation": "Female Anopheles mosquitoes suck mammalian blood for egg development and transmit Plasmodium sporozoites into the bloodstream."
+                },
+                {
+                    "id": "mcq_8_b2_5",
+                    "question": "Preservation of packaged milk by heating to ~70°C for 15-30 seconds followed by sudden chilling is called:",
+                    "options": [
+                        "A. Pasteurization",
+                        "B. Canning",
+                        "C. Dehydration",
+                        "D. Irradiation"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Pasteurization",
+                    "explanation": "Pasteurization destroys pathogenic microbes without altering milk flavor or nutritional composition."
+                }
+            ]
+        }
+    ]
+
+    # Class 9 Biology
+    ob[(9, "Biology")] = [
+        {
+            "topic": "The Fundamental Unit of Life (Cell Organelles & Osmosis)",
+            "questions": [
+                {
+                    "id": "mcq_9_b1_1",
+                    "question": "If an animal cell (e.g. human RBC) is placed in a hypotonic solution (pure distilled water), what happens to the cell?",
+                    "options": [
+                        "A. It swells and may burst (osmotic lysis)",
+                        "B. It loses water and shrinks (crenation)",
+                        "C. It stays completely unchanged in volume",
+                        "D. It divides rapidly into two daughter cells"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. It swells and may burst (osmotic lysis)",
+                    "explanation": "In a hypotonic medium, water potential outside is higher; endosmosis drives net water inward, causing RBCs lacking a rigid cell wall to swell and lyse."
+                },
+                {
+                    "id": "mcq_9_b1_2",
+                    "question": "Which organelle is popularly called the 'Suicide Bag' of the cell because its hydrolytic enzymes can digest the cell during autolysis?",
+                    "options": [
+                        "A. Lysosome",
+                        "B. Peroxisome",
+                        "C. Centrosome",
+                        "D. Golgi Apparatus"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Lysosome",
+                    "explanation": "Lysosomes contain membrane-bound acid hydrolases that digest damaged organelles and can trigger programmed cell destruction during apoptosis."
+                },
+                {
+                    "id": "mcq_9_b1_3",
+                    "question": "Mitochondria are referred to as the 'Powerhouses of the Cell' primarily because they produce energy in the form of:",
+                    "options": [
+                        "A. ATP (Adenosine Triphosphate)",
+                        "B. ADP (Adenosine Diphosphate)",
+                        "C. DNA and RNA",
+                        "D. Glucose Monomers"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. ATP (Adenosine Triphosphate)",
+                    "explanation": "Mitochondria synthesize ATP through the Krebs cycle and oxidative phosphorylation on the F0-F1 ATP synthase complexes."
+                },
+                {
+                    "id": "mcq_9_b1_4",
+                    "question": "The phenomenon in plant cells where cytoplasm detaches and contracts away from the cell wall in a hypertonic solution is:",
+                    "options": [
+                        "A. Plasmolysis",
+                        "B. Deplasmolysis",
+                        "C. Endocytosis",
+                        "D. Dialysis"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Plasmolysis",
+                    "explanation": "Exosmosis draws water out from the vacuole into the hypertonic medium, causing the protoplast to shrink away from the rigid cell wall (plasmolysis)."
+                },
+                {
+                    "id": "mcq_9_b1_5",
+                    "question": "Which organelle plays a central role in packaging, modifying, and sorting proteins synthesized by the rough endoplasmic reticulum?",
+                    "options": [
+                        "A. Golgi Apparatus",
+                        "B. Smooth Endoplasmic Reticulum",
+                        "C. Lysosome",
+                        "D. Chloroplast"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Golgi Apparatus",
+                    "explanation": "Camillo Golgi first described the Golgi complex: membrane-bound cisternae that glycosylate, package, and dispatch secretory vesicles."
+                }
+            ]
+        },
+        {
+            "topic": "Tissues: Plant & Animal Tissues (Xylem, Phloem, Muscular & Nervous)",
+            "questions": [
+                {
+                    "id": "mcq_9_b2_1",
+                    "question": "Which complex permanent vascular plant tissue is responsible for bidirectional translocation of sucrose and amino acids?",
+                    "options": [
+                        "A. Phloem (Sieve Tubes & Companion Cells)",
+                        "B. Xylem (Vessels & Tracheids)",
+                        "C. Collenchyma",
+                        "D. Sclerenchyma"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Phloem (Sieve Tubes & Companion Cells)",
+                    "explanation": "Phloem transports photosynthetic assimilates from source (leaves) to sink (roots/fruits) utilizing ATP energy via companion cell osmotic gradients."
+                },
+                {
+                    "id": "mcq_9_b2_2",
+                    "question": "Which animal tissue type forms a smooth, thin diffusion boundary lining lung alveoli and blood capillary walls?",
+                    "options": [
+                        "A. Simple Squamous Epithelium",
+                        "B. Stratified Keratinized Epithelium",
+                        "C. Ciliated Columnar Epithelium",
+                        "D. Cuboidal Glandular Epithelium"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Simple Squamous Epithelium",
+                    "explanation": "Simple squamous epithelium consists of extremely flat, tile-like cells providing minimal barrier resistance for rapid gas and nutrient diffusion."
+                },
+                {
+                    "id": "mcq_9_b2_3",
+                    "question": "The dense fibrous connective tissue that connects two articulating bones together at a joint is called a:",
+                    "options": [
+                        "A. Ligament",
+                        "B. Tendon",
+                        "C. Cartilage",
+                        "D. Areolar tissue"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Ligament",
+                    "explanation": "Ligaments connect bone-to-bone with high elasticity and tensile strength, whereas tendons connect skeletal muscle to bone."
+                },
+                {
+                    "id": "mcq_9_b2_4",
+                    "question": "The functional and structural impulse transmission unit of the mammalian nervous system is the:",
+                    "options": [
+                        "A. Neuron (Nerve Cell)",
+                        "B. Nephron",
+                        "C. Glial cell",
+                        "D. Myofibril"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Neuron (Nerve Cell)",
+                    "explanation": "Neurons have dendrites, cyton (cell body), and a long myelin-sheathed axon terminating at synaptic knobs for electrochemical neurotransmission."
+                },
+                {
+                    "id": "mcq_9_b2_5",
+                    "question": "Which xylem component is the only living cell type among all xylem tissue constituents?",
+                    "options": [
+                        "A. Xylem Parenchyma",
+                        "B. Xylem Vessels",
+                        "C. Tracheids",
+                        "D. Xylem Fibres"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Xylem Parenchyma",
+                    "explanation": "Xylem parenchyma cells have living cytoplasm and thin cellulose walls used for radial conduction of water and food storage; vessels and tracheids are dead."
+                }
+            ]
+        }
+    ]
+
+    # Class 10 Biology
+    ob[(10, "Biology")] = [
+        {
+            "topic": "Life Processes: Nutrition, Photosynthesis & Digestion",
+            "questions": [
+                {
+                    "id": "mcq_10_b1_1",
+                    "question": "What is the primary physiological function of bile juice secreted by the liver in the small intestine (duodenum)?",
+                    "options": [
+                        "A. Emulsification of large fat globules and providing an alkaline medium",
+                        "B. Digestion of dietary proteins into amino acids",
+                        "C. Breaking down starch directly into monosaccharides",
+                        "D. Acidifying chyme for pepsin activation"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Emulsification of large fat globules and providing an alkaline medium",
+                    "explanation": "Bile contains bile salts (no digestive enzymes) that emulsify large lipid droplets into fine micelles, creating high surface area for pancreatic lipase."
+                },
+                {
+                    "id": "mcq_10_b1_2",
+                    "question": "During the light reactions of photosynthesis, molecular oxygen (O2) released into the atmosphere originates from:",
+                    "options": [
+                        "A. Photolysis of water (H2O)",
+                        "B. Carbon dioxide (CO2)",
+                        "C. Glucose breakdown",
+                        "D. Ribulose bisphosphate (RuBP)"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Photolysis of water (H2O)",
+                    "explanation": "Ruben, Kamen, and Hill proved that chlorophyll photons split H2O into H+, electrons, and O2 (2H2O -> 4H+ + 4e- + O2)."
+                },
+                {
+                    "id": "mcq_10_b1_3",
+                    "question": "The preliminary breakdown of 6-carbon glucose into two 3-carbon pyruvate molecules (Glycolysis) occurs in the:",
+                    "options": [
+                        "A. Cytoplasm",
+                        "B. Mitochondrial Matrix",
+                        "C. Inner Cristae Membrane",
+                        "D. Chloroplast Stroma"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Cytoplasm",
+                    "explanation": "Glycolysis (EMP pathway) is the universal anaerobic first phase of cellular respiration that occurs in the cytoplasmic cytosol."
+                },
+                {
+                    "id": "mcq_10_b1_4",
+                    "question": "In human gastric juice, hydrochloric acid (HCl) creates an acidic pH (~1.5-2.0) primarily to activate which inactive proenzyme?",
+                    "options": [
+                        "A. Pepsinogen into active Pepsin",
+                        "B. Trypsinogen into active Trypsin",
+                        "C. Salivary amylase",
+                        "D. Pancreatic lipase"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Pepsinogen into active Pepsin",
+                    "explanation": "Parietal oxyntic cells secrete HCl, which converts inactive pepsinogen into proteolytic pepsin to initiate gastric protein digestion."
+                },
+                {
+                    "id": "mcq_10_b1_5",
+                    "question": "The rhythmic wave-like contractions of involuntary circular and longitudinal smooth muscles that propel food through the gut are called:",
+                    "options": [
+                        "A. Peristalsis",
+                        "B. Transpiration pull",
+                        "C. Deglutition",
+                        "D. Emulsification"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Peristalsis",
+                    "explanation": "Peristalsis is the coordinated muscular contraction along the esophagus, stomach, and intestines that moves bolus and chyme forward."
+                }
+            ]
+        },
+        {
+            "topic": "Life Processes: Double Circulation & Nephron Excretion",
+            "questions": [
+                {
+                    "id": "mcq_10_b2_1",
+                    "question": "Which chamber of the human heart possesses the thickest muscular myocardium because it pumps blood into the systemic aorta under high pressure?",
+                    "options": [
+                        "A. Left Ventricle",
+                        "B. Right Ventricle",
+                        "C. Left Atrium",
+                        "D. Right Atrium"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Left Ventricle",
+                    "explanation": "The left ventricle pumps oxygenated blood throughout systemic circulation to all vital organs and body tissues against high arterial resistance."
+                },
+                {
+                    "id": "mcq_10_b2_2",
+                    "question": "In the microscopic nephron unit of the kidney, where does 100% of selective reabsorption of glucose and amino acids occur?",
+                    "options": [
+                        "A. Proximal Convoluted Tubule (PCT)",
+                        "B. Bowman's Capsule",
+                        "C. Glomerulus",
+                        "D. Collecting Duct"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Proximal Convoluted Tubule (PCT)",
+                    "explanation": "PCT epithelial cells have dense microvilli brush borders and abundant mitochondria for active transport of 100% glucose and amino acids."
+                },
+                {
+                    "id": "mcq_10_b2_3",
+                    "question": "Which blood vessel carries deoxygenated blood from the right ventricle directly to the alveolar capillaries of the lungs?",
+                    "options": [
+                        "A. Pulmonary Artery",
+                        "B. Pulmonary Vein",
+                        "C. Aorta",
+                        "D. Superior Vena Cava"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Pulmonary Artery",
+                    "explanation": "Pulmonary artery is the only human artery that transports deoxygenated blood, carrying it away from the heart to the lungs for gas exchange."
+                },
+                {
+                    "id": "mcq_10_b2_4",
+                    "question": "A typical resting healthy human adult exhibits standard blood pressure readings approximating:",
+                    "options": [
+                        "A. 120 / 80 mm Hg (Systolic / Diastolic)",
+                        "B. 80 / 120 mm Hg",
+                        "C. 140 / 100 mm Hg",
+                        "D. 100 / 60 mm Hg"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. 120 / 80 mm Hg (Systolic / Diastolic)",
+                    "explanation": "Systolic pressure during ventricular contraction is ~120 mm Hg; diastolic pressure during ventricular relaxation is ~80 mm Hg."
+                },
+                {
+                    "id": "mcq_10_b2_5",
+                    "question": "During excessive dehydration, which hormone secreted by the pituitary gland increases water reabsorption in distal nephrons and collecting ducts?",
+                    "options": [
+                        "A. Antidiuretic Hormone (ADH / Vasopressin)",
+                        "B. Insulin",
+                        "C. Thyroxine",
+                        "D. Glucagon"
+                    ],
+                    "correct_index": 0,
+                    "correct_option": "A. Antidiuretic Hormone (ADH / Vasopressin)",
+                    "explanation": "ADH stimulates aquaporin water channels in nephron collecting ducts to recover water and concentrate urine, conserving body water."
+                }
+            ]
+        }
+    ]
+
     return ob
 
 
@@ -2107,7 +2543,9 @@ def get_objective_question_set(subject, student_class, custom_topic="", set_inde
 
     sets = ob.get(key)
     if not sets:
-        sets = ob.get((9, subject), ob.get((9, "Physics")))
+        sets = ob.get((9, subject))
+    if not sets:
+        sets = ob.get((9, "Physics"))
 
     total_sets = len(sets)
     selected_set = sets[set_index % total_sets]

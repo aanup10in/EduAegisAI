@@ -1455,7 +1455,7 @@ def get_full_question_bank():
                     "id": "q1_b10",
                     "text": "Write the balanced chemical equation for photosynthesis. Describe the three major biochemical events occurring during this process.",
                     "marks": 5,
-                    "exemplar": "Equation: 6CO₂ + 12H₂O ➔ C₆H₁₂O₆ + 6O₂ + 6H₂O (in presence of Sunlight & Chlorophyll).\nMajor Events: 1) Absorption of light energy by chlorophyll pigments. 2) Conversion of light energy into chemical energy and photolysis of water molecules into hydrogen and oxygen. 3) Reduction of carbon dioxide into carbohydrates (glucose) through light-independent enzymatic reactions.",
+                    "exemplar": "Equation: 6CO2 + 12H2O -> C6H12O6 + 6O2 + 6H2O (in presence of Sunlight & Chlorophyll).\nMajor Events: 1) Absorption of light energy by chlorophyll pigments. 2) Conversion of light energy into chemical energy and photolysis of water molecules into hydrogen and oxygen. 3) Reduction of carbon dioxide into carbohydrates (glucose) through light-independent enzymatic reactions.",
                     "avg_ans": "6CO2 + 12H2O gives C6H12O6 + 6O2 + 6H2O in sunlight and chlorophyll. Chlorophyll absorbs light, water splits into hydrogen and oxygen, and CO2 is reduced to glucose.",
                     "keywords": ["photosynthesis", "6co2", "c6h12o6", "chlorophyll", "sunlight", "photolysis", "water", "reduction", "carbohydrates"]
                 },
@@ -1705,7 +1705,9 @@ def get_question_set(subject: str, student_class: int, custom_topic: str = "", s
     sets = qb.get(key)
     if not sets:
         # Fallback to Class 9 if key not found
-        sets = qb.get((9, subject), qb.get((9, "Physics")))
+        sets = qb.get((9, subject))
+    if not sets:
+        sets = qb.get((9, "Physics"))
 
     total_sets = len(sets)
     selected_set = sets[set_index % total_sets]

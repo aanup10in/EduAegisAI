@@ -191,6 +191,32 @@ export const Grader: React.FC<GraderProps> = ({
           q5: `Ice is colder than water because it is solid.`
         });
       }
+    } else if (selectedSubjectId === "biology") {
+      if (quality === "exemplary") {
+        setAnswers({
+          q1: `The plasma membrane is described as selectively permeable because it regulates the passage of substances, allowing solvent (water) and specific selective solutes to enter/exit while preventing unwanted macromolecules.\n\nDifferences between Diffusion and Osmosis:\n1. Diffusion occurs in any state of matter (gases, liquids, solids); Osmosis occurs exclusively across a semipermeable membrane in liquid medium.\n2. Diffusion does not require a semi-permeable membrane; Osmosis strictly requires one.\n3. Example: Diffusion of aroma or ink in beaker; Osmosis of water into red blood cells or root hairs from soil.`,
+          q2: `Lysosomes are membrane-bound cellular vesicles containing powerful digestive hydrolytic enzymes synthesized by the rough endoplasmic reticulum.\nWhen a cell is damaged, starved, or infected, lysosomes rupture and release these acid hydrolases, causing autolysis where the cell digests itself. Hence, they are referred to as suicidal bags.`,
+          q3: `Mitochondria are designated the 'Powerhouses of the Cell' because they synthesize cellular ATP (Adenosine Triphosphate) via the Krebs cycle and oxidative phosphorylation. ATP serves as the universal energy currency for all biological processes.\nMitochondria are semi-autonomous because they possess their own circular double-stranded DNA and 70S ribosomes, enabling them to self-replicate and synthesize vital enzymatic proteins independently.`,
+          q4: `(a) Hypotonic solution: The external medium has higher water concentration (higher water potential) than the cell. Water rushes inward via endosmosis. An animal cell swells and lyses (bursts), whereas a plant cell becomes fully turgid without bursting due to its rigid cellulose cell wall.\n(b) Hypertonic solution: The external solution has lower water concentration. Water exits via exosmosis. An animal cell shrivels (crenation), and a plant cell undergoes plasmolysis where the cytoplasm contracts away from the cell wall.`,
+          q5: `Camillo Golgi discovered the Golgi apparatus. It consists of membrane-bound parallel flattened sacs (cisternae) and secretory vesicles.\nThree functions:\n1. Modifies, packages, and sorts glycoproteins and lipids synthesized by the endoplasmic reticulum.\n2. Packages materials into secretory vesicles for intracellular transport or extracellular secretion.\n3. Plays an active role in the synthesis of lysosomes and complex carbohydrates.`
+        });
+      } else if (quality === "average") {
+        setAnswers({
+          q1: `Plasma membrane allows only some substances to pass. Diffusion is movement of particles from high to low. Osmosis is water moving through semipermeable membrane.`,
+          q2: `Lysosomes have strong digestive enzymes that burst and eat up their own cell when it gets old or damaged.`,
+          q3: `Mitochondria produce ATP energy for all cell work. They have their own DNA and ribosomes so they are semi-autonomous.`,
+          q4: `In hypotonic solution cell takes in water and swells up. In hypertonic solution cell loses water and shrinks.`,
+          q5: `Golgi apparatus was found by Camillo Golgi. It packs proteins and helps in making lysosomes.`
+        });
+      } else {
+        setAnswers({
+          q1: `Membrane is permeable to everything. Diffusion is breathing. Osmosis is for plants only.`,
+          q2: `Lysosomes carry food bags for cells to eat.`,
+          q3: `Mitochondria produce electricity like a power station.`,
+          q4: `Cells melt in solutions.`,
+          q5: `Golgi makes energy.`
+        });
+      }
     } else {
       // Mathematics Demo
       if (quality === "exemplary") {
@@ -354,6 +380,7 @@ export const Grader: React.FC<GraderProps> = ({
             >
               <option value="physics">⚛️ Physics</option>
               <option value="chemistry">🧪 Chemistry</option>
+              <option value="biology">🧬 Biology</option>
               <option value="mathematics">📐 Mathematics</option>
             </select>
           </div>

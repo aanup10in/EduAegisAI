@@ -30,8 +30,8 @@ except Exception:
     extract_document_content = lambda fn, fb: "Document content parsed."
     get_youtube_learning_content = lambda url: None
     synthesize_tutor_lesson = lambda st, sx, **kw: {"title": st, "explanation": sx, "analogies": [], "key_principles": [], "audio_text": sx, "key_terms": []}
-    generate_dynamic_mcqs_from_source = lambda st, sx, **kw: get_objective_question_set("Physics", 9)
-    generate_dynamic_subjective_from_source = lambda st, sx, **kw: get_question_set("Physics", 9)
+    generate_dynamic_mcqs_from_source = lambda st, sx, sb="Physics", cl=9, **kw: get_objective_question_set(sb, cl)
+    generate_dynamic_subjective_from_source = lambda st, sx, sb="Physics", cl=9, **kw: get_question_set(sb, cl)
 
 try:
     from tutor_curriculum_engine import get_comprehensive_tutor_lesson
@@ -1269,6 +1269,13 @@ def evaluate_student_answer(subject, q_idx, q_text, raw_student_answer, q_max, e
         3: ["2", "exponent", "power", "add", "1/3^21", "2^(2/3)", "simplify", "laws"],
         4: ["irrational", "rational", "pi", "sqrt", "root", "integer", "non-terminating", "classify"]
     }
+    b_keywords = {
+        0: ["cell", "plasma", "membrane", "osmosis", "diffusion", "permeable", "selectively", "chloroplast", "mitochondria", "nucleus", "photosynthesis", "glucose", "chlorophyll", "schleiden", "schwann", "virchow"],
+        1: ["xylem", "phloem", "tissues", "plant", "animal", "nephron", "filtration", "bowman", "kidney", "reabsorption", "blood", "circulation", "heart", "ventricle", "atrium", "lysosome", "suicide", "digestive"],
+        2: ["heredity", "mendel", "dominant", "recessive", "monohybrid", "ratio", "3:1", "alleles", "genes", "chromosome", "dna", "tissues", "exosmosis", "endosmosis", "atp", "powerhouse", "energy"],
+        3: ["photosynthesis", "carbon dioxide", "water", "light", "chlorophyll", "stomata", "transpiration", "artery", "vein", "capillaries", "digestion", "enzyme", "plasmolysis", "crenation", "hypertonic", "hypotonic"],
+        4: ["respiration", "aerobic", "anaerobic", "atp", "mitochondria", "energy", "excretion", "urea", "nephron", "dialysis", "reflex", "neuron", "synapse", "golgi", "secretion", "packaging"]
+    }
     
     if expected_keywords and len(expected_keywords) > 0:
         target_keys = expected_keywords
@@ -1276,6 +1283,8 @@ def evaluate_student_answer(subject, q_idx, q_text, raw_student_answer, q_max, e
         target_keys = p_keywords.get(q_idx, ["physics", "force"])
     elif subject == "Chemistry":
         target_keys = c_keywords.get(q_idx, ["chemistry", "matter"])
+    elif subject == "Biology":
+        target_keys = b_keywords.get(q_idx, ["biology", "cell", "life"])
     else:
         target_keys = m_keywords.get(q_idx, ["math", "numbers"])
         
@@ -2598,6 +2607,22 @@ if tab_grader is not None:
             g_s_idx = ["Physics", "Chemistry", "Biology", "Mathematics"].index(cur_g_subj) if cur_g_subj in ["Physics", "Chemistry", "Biology", "Mathematics"] else 0
             g_subject = st.selectbox("3. Subject", ["Physics", "Chemistry", "Biology", "Mathematics"], index=g_s_idx, key="g_subj")
 
+        # Grader Dynamic Filter Synchronization Check (Board, Class, Subject)
+        current_g_filter_sig = f"{g_board}_{g_class}_{g_subject}"
+        last_g_filter_sig = st.session_state.get("last_g_filter_sig")
+        if last_g_filter_sig != current_g_filter_sig:
+            st.session_state["last_g_filter_sig"] = current_g_filter_sig
+            if last_g_filter_sig is not None:
+                # User changed board, class, or subject in the Grader -> reset rotation indices & clear old custom inputs
+                st.session_state["active_obj_set_idx"] = 0
+                st.session_state["active_q_set_idx"] = 0
+                st.session_state["obj_submitted_flag"] = False
+                st.session_state["demo_mode_state"] = None
+                if "custom_grader_input" in st.session_state:
+                    st.session_state["custom_grader_input"] = ""
+                if "tutor_active_source" in st.session_state:
+                    del st.session_state["tutor_active_source"]
+
         # Custom Learning Material / Document / YouTube Ingestion for Grader
         active_tutor_src = st.session_state.get("tutor_active_source")
         use_source_in_grader = False
@@ -2656,7 +2681,16 @@ if tab_grader is not None:
                     del st.session_state["tutor_active_source"]
                     st.rerun()
 
-        active_grade_topic = custom_grader_topic.strip() if custom_grader_topic.strip() else ("Newton's Second Law of Motion" if g_subject == "Physics" else ("Evaporation & States of Matter" if g_subject == "Chemistry" else "Number Systems & Real Numbers"))
+        if custom_grader_topic.strip():
+            active_grade_topic = custom_grader_topic.strip()
+        elif g_subject == "Physics":
+            active_grade_topic = "Newton's Second Law & Momentum" if g_class == 9 else ("Force & Pressure" if g_class == 8 else "Light: Reflection & Refraction")
+        elif g_subject == "Chemistry":
+            active_grade_topic = "Evaporation & Latent Heat Cooling" if g_class == 9 else ("Combustion & Flame" if g_class == 8 else "Chemical Reactions & Equations")
+        elif g_subject == "Biology":
+            active_grade_topic = "The Fundamental Unit of Life (Cell Biology)" if g_class == 9 else ("Cell: Structure & Functions" if g_class == 8 else "Life Processes: Nutrition & Respiration")
+        else:
+            active_grade_topic = "Number Systems & Real Numbers" if g_class == 9 else ("Linear Equations" if g_class == 8 else "Polynomials & Quadratic Equations")
 
         if use_source_in_grader and active_tutor_src:
             st.info(f"🎯 **Active Testing Material:** {active_tutor_src['name']} ({active_tutor_src['type'].upper()}) • Aligned with {g_board} • Class {g_class}th {g_subject}")
@@ -2711,7 +2745,7 @@ if tab_grader is not None:
                 <div>
                     <span style="font-weight: 800; font-size: 13.5px; color: #1E293B;">📄 Objective Set {display_obj_set_num} of {total_obj_sets}:</span>
                     <span style="font-size: 13px; color: #059669; font-weight: 700;"> {active_obj_title}</span>
-                    <span style="font-size: 12.5px; color: #475569;"> (Class {g_class}th • {g_subject})</span>
+                    <span style="font-size: 12.5px; color: #475569;"> ({g_board} • Class {g_class}th • {g_subject})</span>
                 </div>
                 <div>
                     <span style="font-size: 12px; background: #D1FAE5; color: #065F46; font-weight: 700; padding: 4px 10px; border-radius: 999px;">Total 5 Marks (1 Mark / Question)</span>
@@ -2885,7 +2919,7 @@ if tab_grader is not None:
                 <div>
                     <span style="font-weight: 800; font-size: 14px; color: #1E293B;">📄 Active Question Set {display_set_num} of {total_available_sets}:</span>
                     <span style="font-size: 13.5px; color: #2563EB; font-weight: 700;"> {active_set_title}</span>
-                    <span style="font-size: 12.5px; color: #64748B;"> (Class {g_class}th • {g_subject})</span>
+                    <span style="font-size: 12.5px; color: #64748B;"> ({g_board} • Class {g_class}th • {g_subject})</span>
                 </div>
                 <div>
                     <span style="font-size: 12.5px; background: #E0E7FF; color: #3730A3; font-weight: 700; padding: 4px 10px; border-radius: 999px;">Total 20 Marks</span>

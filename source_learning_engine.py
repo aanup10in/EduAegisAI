@@ -326,7 +326,15 @@ def generate_dynamic_mcqs_from_source(source_title, source_text, subject="Scienc
         freq[kw] = freq.get(kw, 0) + 1
     terms = sorted(freq.keys(), key=lambda k: freq[k], reverse=True)
     if len(terms) < 6:
-        terms = ["Acceleration", "Velocity", "Momentum", "Energy", "Equilibrium", "Magnitude"]
+        subj_l = (subject or "").lower()
+        if "bio" in subj_l:
+            terms = ["Cell", "Membrane", "Osmosis", "Organelle", "Tissues", "Metabolism"]
+        elif "chem" in subj_l:
+            terms = ["Molecules", "Reaction", "Solution", "Temperature", "Particles", "Equilibrium"]
+        elif "math" in subj_l:
+            terms = ["Equation", "Variables", "Coefficients", "Integers", "Rational", "Factorization"]
+        else:
+            terms = ["Acceleration", "Velocity", "Momentum", "Energy", "Equilibrium", "Magnitude"]
 
     t0, t1, t2, t3, t4 = terms[0], terms[1], terms[2], terms[3], terms[4]
 
@@ -418,7 +426,15 @@ def generate_dynamic_subjective_from_source(source_title, source_text, subject="
         freq[kw] = freq.get(kw, 0) + 1
     terms = sorted(freq.keys(), key=lambda k: freq[k], reverse=True)
     if len(terms) < 6:
-        terms = ["Force", "Motion", "Equilibrium", "Energy", "Acceleration", "Derivation"]
+        subj_l = (subject or "").lower()
+        if "bio" in subj_l:
+            terms = ["Cell", "Membrane", "Osmosis", "Organelle", "Tissues", "Metabolism"]
+        elif "chem" in subj_l:
+            terms = ["Molecules", "Reaction", "Solution", "Temperature", "Particles", "Equilibrium"]
+        elif "math" in subj_l:
+            terms = ["Equation", "Variables", "Coefficients", "Integers", "Rational", "Factorization"]
+        else:
+            terms = ["Force", "Motion", "Equilibrium", "Energy", "Acceleration", "Derivation"]
 
     t0, t1, t2, t3, t4 = terms[0], terms[1], terms[2], terms[3], terms[4]
 
