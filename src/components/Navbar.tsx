@@ -10,8 +10,8 @@ interface NavbarProps {
   onBoardChange: (board: string) => void;
   activeProfile: StudentProfile | null;
   onOpenLogin: () => void;
-  activeTab: "tutor" | "grader" | "teacher" | "history";
-  onTabChange: (tab: "tutor" | "grader" | "teacher" | "history") => void;
+  activeTab: "tutor" | "grader" | "teacher" | "history" | "references";
+  onTabChange: (tab: "tutor" | "grader" | "teacher" | "history" | "references") => void;
   userRole: "student" | "teacher";
   onRoleToggle: (role: "student" | "teacher") => void;
 }
@@ -128,6 +128,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               My Evaluations & Appeals
+            </button>
+            <button
+              onClick={() => onTabChange("references")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                activeTab === "references"
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
+                  : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+              }`}
+            >
+              Study References & Exams
             </button>
             <button
               onClick={() => onTabChange("teacher")}
