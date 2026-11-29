@@ -8,6 +8,7 @@ import { Grader } from "@/components/Grader";
 import { SubmissionReview } from "@/components/SubmissionReview";
 import { TeacherPanel } from "@/components/TeacherPanel";
 import { StudentHistory } from "@/components/StudentHistory";
+import { SuggestedReferences } from "@/components/SuggestedReferences";
 import { StudentProfile, SubjectiveSubmission } from "@/lib/storage";
 import {
   GraduationCap,
@@ -17,13 +18,14 @@ import {
   Shield,
   Layers,
   Sliders,
-  ArrowRight
+  ArrowRight,
+  Award
 } from "lucide-react";
 
 export default function Home() {
   // Navigation & User State
   const [currentBoard, setCurrentBoard] = useState<string>("CBSE (All India)");
-  const [activeTab, setActiveTab] = useState<"tutor" | "grader" | "teacher" | "history">("tutor");
+  const [activeTab, setActiveTab] = useState<"tutor" | "grader" | "teacher" | "history" | "references">("tutor");
   const [userRole, setUserRole] = useState<"student" | "teacher">("student");
 
   // Profiles
@@ -111,15 +113,15 @@ export default function Home() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Dual Primary Mode Selector Cards (1st: AI Tutor, 2nd: Grader) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Primary Mode Selector Cards (1st: AI Tutor, 2nd: Grader, 3rd: References & Competitions) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Card 1: AI Tutor */}
           <div
             onClick={() => {
               setActiveTab("tutor");
               setReviewedSubmission(null);
             }}
-            className={`p-6 rounded-3xl border transition cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md ${
+            className={`p-5 rounded-3xl border transition cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md ${
               activeTab === "tutor"
                 ? "bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 text-white border-indigo-700 ring-2 ring-indigo-500/30"
                 : "bg-white hover:bg-slate-50 text-slate-800 border-slate-200"
@@ -129,15 +131,15 @@ export default function Home() {
               <span className={`text-[11px] font-bold uppercase tracking-wider ${activeTab === "tutor" ? "text-indigo-300" : "text-indigo-600"}`}>
                 Module 1
               </span>
-              <h2 className="text-xl font-black tracking-tight">1st — AI Tutor</h2>
-              <p className={`text-xs ${activeTab === "tutor" ? "text-indigo-200" : "text-slate-500"} max-w-md`}>
-                Socratic concept explanation, conversational audio teacher narration, multi-example mastery checks, and PDF/YouTube ingestion.
+              <h2 className="text-lg font-black tracking-tight">1st — AI Tutor</h2>
+              <p className={`text-xs ${activeTab === "tutor" ? "text-indigo-200" : "text-slate-500"} max-w-xs leading-relaxed`}>
+                Socratic concept teaching, Indian English voice, multi-example checks, and 3D visual explorer.
               </p>
             </div>
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0 ${
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0 ${
               activeTab === "tutor" ? "bg-indigo-600 text-white shadow-lg" : "bg-indigo-50 text-indigo-600"
             }`}>
-              <BookOpen className="w-6 h-6" />
+              <BookOpen className="w-5 h-5" />
             </div>
           </div>
 
@@ -147,7 +149,7 @@ export default function Home() {
               setActiveTab("grader");
               setReviewedSubmission(null);
             }}
-            className={`p-6 rounded-3xl border transition cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md ${
+            className={`p-5 rounded-3xl border transition cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md ${
               activeTab === "grader" || reviewedSubmission
                 ? "bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 text-white border-indigo-700 ring-2 ring-indigo-500/30"
                 : "bg-white hover:bg-slate-50 text-slate-800 border-slate-200"
@@ -157,20 +159,54 @@ export default function Home() {
               <span className={`text-[11px] font-bold uppercase tracking-wider ${activeTab === "grader" ? "text-emerald-400" : "text-emerald-600"}`}>
                 Module 2
               </span>
-              <h2 className="text-xl font-black tracking-tight">2nd — AI Grader</h2>
-              <p className={`text-xs ${activeTab === "grader" ? "text-indigo-200" : "text-slate-500"} max-w-md`}>
-                Rubric-based subjective assessment, step-by-step mark explanations, teacher directives (edcafe.ai), and student appeal challenges.
+              <h2 className="text-lg font-black tracking-tight">2nd — AI Grader</h2>
+              <p className={`text-xs ${activeTab === "grader" ? "text-indigo-200" : "text-slate-500"} max-w-xs leading-relaxed`}>
+                Rubric subjective grader, step-by-step scoring, zero-mark blank enforcement, and teacher audit.
               </p>
             </div>
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0 ${
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0 ${
               activeTab === "grader" ? "bg-emerald-600 text-white shadow-lg" : "bg-emerald-50 text-emerald-600"
             }`}>
-              <CheckCircle2 className="w-6 h-6" />
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </div>
+
+          {/* Card 3: Suggested References & Competitive Exams */}
+          <div
+            onClick={() => {
+              setActiveTab("references");
+              setReviewedSubmission(null);
+            }}
+            className={`p-5 rounded-3xl border transition cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md ${
+              activeTab === "references"
+                ? "bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950 text-white border-indigo-700 ring-2 ring-indigo-500/30"
+                : "bg-white hover:bg-slate-50 text-slate-800 border-slate-200"
+            }`}
+          >
+            <div className="space-y-1">
+              <span className={`text-[11px] font-bold uppercase tracking-wider ${activeTab === "references" ? "text-amber-400" : "text-amber-600"}`}>
+                Module 3
+              </span>
+              <h2 className="text-lg font-black tracking-tight">3rd — Study References & Exams</h2>
+              <p className={`text-xs ${activeTab === "references" ? "text-indigo-200" : "text-slate-500"} max-w-xs leading-relaxed`}>
+                National & worldwide Olympiads (NSEJS, IOQM, SOF, AMC), verified dates, and official study portals.
+              </p>
+            </div>
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-lg shrink-0 ${
+              activeTab === "references" ? "bg-amber-600 text-white shadow-lg" : "bg-amber-50 text-amber-600"
+            }`}>
+              <Award className="w-5 h-5" />
             </div>
           </div>
         </div>
 
         {/* Tab Content Display */}
+        {activeTab === "references" && (
+          <SuggestedReferences
+            currentBoard={currentBoard}
+            activeProfile={activeProfile}
+          />
+        )}
         {activeTab === "tutor" && (
           <AITutor
             currentBoard={currentBoard}

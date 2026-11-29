@@ -43,6 +43,12 @@ try:
 except Exception:
     get_interactive_visual_bundle = None
 
+try:
+    from competitive_exams_data import get_competitive_exams, COMPETITIVE_EXAMS_DB
+except Exception:
+    get_competitive_exams = None
+    COMPETITIVE_EXAMS_DB = []
+
 # Page Configuration with Soothing Theme
 st.set_page_config(
     page_title="EduAegis | Responsible AI Tutor & Grader",
@@ -4627,6 +4633,235 @@ if tab_references is not None:
                     <a href="https://www.niti.gov.in/responsible-ai" target="_blank" style="text-decoration: none; font-size: 12.5px; font-weight: 700; color: #1D4ED8; background: #EFF6FF; padding: 6px 12px; border-radius: 6px; border: 1px solid #BFDBFE; display: inline-block;">
                         🛡️ NITI Aayog Responsible AI ↗
                     </a>
+                </div>
+                """, unsafe_allow_html=True)
+
+        # =====================================================================
+        # UPCOMING SUBJECT-WISE COMPETITIVE EXAMS (NATIONWIDE & WORLDWIDE)
+        # =====================================================================
+        st.markdown("<hr style='margin: 32px 0 24px 0; border: 1.5px solid #CBD5E1;'>", unsafe_allow_html=True)
+
+        # High-Impact Visual Banner
+        st.markdown(f"""
+        <div style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #1E3A8A 100%); border-radius: 16px; padding: 22px 26px; color: white; margin-bottom: 22px; box-shadow: 0 6px 20px rgba(30, 27, 75, 0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 28px;">🏆</span>
+                        <h2 style="font-size: 21px; font-weight: 900; margin: 0; color: #F8FAFC; letter-spacing: -0.3px;">
+                            Upcoming Subject-Wise Competitive Examinations (Nationwide & Worldwide)
+                        </h2>
+                    </div>
+                    <p style="font-size: 13.5px; color: #C7D2FE; margin: 8px 0 0 0; line-height: 1.5;">
+                        Official Olympiads, National Talent Searches, and Global STEM Competitions aligned with <strong>Class {ref_class}th • {ref_subject}</strong>.
+                        Verified schedules from authentic national & global councils (HBCSE, IAPT, MTA, SOF, NCERT, MAA, SIMCC) to plan, prepare, and aim high.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span style="background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); color: #FDE047; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
+                        📅 Clearly Marked Exam Dates
+                    </span>
+                    <span style="background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); color: #67E8F9; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
+                        🏛️ 100% Authentic Portals
+                    </span>
+                    <span style="background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); color: #86EFAC; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
+                        🎯 Class {ref_class}th Profile Aligned
+                    </span>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Interactive Exam Filter Controls
+        col_ef1, col_ef2, col_ef3 = st.columns([1.2, 1.2, 1.6])
+        with col_ef1:
+            scope_filter = st.selectbox(
+                "🌍 Filter by Geographic Scope:",
+                ["All (Nationwide & Worldwide)", "🇮🇳 Nationwide (India)", "🌐 Worldwide (Global)"],
+                index=0,
+                key="comp_exam_scope_filter"
+            )
+        with col_ef2:
+            subj_filter_opts = [f"Profile Subject: {ref_subject}", "All Subjects", "Physics", "Chemistry", "Mathematics"]
+            subj_filter_sel = st.selectbox(
+                "📚 Filter by Target Subject:",
+                subj_filter_opts,
+                index=0,
+                key="comp_exam_subj_filter"
+            )
+            eff_subj = ref_subject if "Profile Subject" in subj_filter_sel else (None if subj_filter_sel == "All Subjects" else subj_filter_sel)
+        with col_ef3:
+            search_query = st.text_input(
+                "🔍 Search Competitive Exam or Body:",
+                placeholder="e.g. NSEJS, IOQM, SOF, AMC 10, VVM, SASMO, HBCSE...",
+                key="comp_exam_search_kw"
+            )
+
+        eff_scope = None if "All" in scope_filter else ("India" if "Nationwide" in scope_filter else "World")
+
+        # Fetch matched exams from database
+        if get_competitive_exams:
+            matched_exams = get_competitive_exams(class_num=ref_class, subject=eff_subj, scope=eff_scope)
+        else:
+            matched_exams = COMPETITIVE_EXAMS_DB if COMPETITIVE_EXAMS_DB else []
+
+        # Optional keyword filter
+        if search_query.strip():
+            sq = search_query.strip().lower()
+            matched_exams = [
+                e for e in matched_exams
+                if sq in e["name"].lower() or sq in e["short_name"].lower() or sq in e["conducting_body"].lower() or sq in e.get("syllabus", "").lower()
+            ]
+
+        # Annual Planning Timeline Overview (Collapsible)
+        with st.expander("🗓️ View Annual Competitive Exam Calendar Timeline at a Glance (Q1 to Q4)", expanded=False):
+            st.markdown(f"""
+            <div style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;">
+                <div style="font-size: 13.5px; font-weight: 800; color: #1E3A8A; margin-bottom: 8px;">
+                    📌 Student Planning Roadmap for Class {ref_class}th:
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 10px 12px;">
+                        <div style="font-size: 12px; font-weight: 800; color: #1D4ED8;">❄️ Q1 (JAN – MAR)</div>
+                        <div style="font-size: 11.5px; color: #1E293B; margin-top: 4px;">
+                            • <strong>AMC 8</strong> (Late Jan)<br>
+                            • <strong>Olympiad Level 2 Finals</strong> (Feb: SOF NSO/IMO)<br>
+                            • <strong>SASMO Registration</strong> (Closes Feb)
+                        </div>
+                    </div>
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; padding: 10px 12px;">
+                        <div style="font-size: 12px; font-weight: 800; color: #047857;">🌱 Q2 (APR – JUN)</div>
+                        <div style="font-size: 11.5px; color: #1E293B; margin-top: 4px;">
+                            • <strong>SASMO Asian Olympiad</strong> (Early April)<br>
+                            • <strong>Aryabhata Competition</strong> (May)<br>
+                            • <strong>INSPIRE Awards MANAK</strong> nominations open
+                        </div>
+                    </div>
+                    <div style="background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 12px;">
+                        <div style="font-size: 12px; font-weight: 800; color: #B45309;">☀️ Q3 (JUL – SEP)</div>
+                        <div style="font-size: 11.5px; color: #1E293B; margin-top: 4px;">
+                            • <strong>IOQM / PRMO (Maths)</strong> Exam (Early Sep)<br>
+                            • <strong>NSEJS (Science)</strong> Registration (Aug–Sep)<br>
+                            • <strong>VVM & SOF</strong> School Enrolment
+                        </div>
+                    </div>
+                    <div style="background: #F3E8FF; border: 1px solid #DDD6FE; border-radius: 8px; padding: 10px 12px;">
+                        <div style="font-size: 12px; font-weight: 800; color: #6D28D9;">🍂 Q4 (OCT – DEC)</div>
+                        <div style="font-size: 11.5px; color: #1E293B; margin-top: 4px;">
+                            • <strong>VVM Exam</strong> (Oct)<br>
+                            • <strong>AMC 10 A & B</strong> (Nov)<br>
+                            • <strong>NSEJS National Exam</strong> (Late Nov)<br>
+                            • <strong>SOF NSO & IMO Level 1</strong> (Oct/Nov/Dec)<br>
+                            • <strong>IJSO Global Final</strong> (Dec)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.caption(f"Showing **{len(matched_exams)} competitive examinations** matching your criteria for Class {ref_class}th:")
+
+        if not matched_exams:
+            st.info("No competitive exams match the selected filter. Try choosing 'All Subjects' or clearing your search query.")
+        else:
+            for exam in matched_exams:
+                badge_bg = exam.get("badge_bg", "#EFF6FF")
+                badge_color = exam.get("badge_color", "#1E40AF")
+                is_nationwide = "Nationwide" in exam["scope"]
+                scope_tag = "🇮🇳 Nationwide (India)" if is_nationwide else "🌐 Worldwide (Global)"
+                scope_tag_bg = "#EFF6FF" if is_nationwide else "#FDF4FF"
+                scope_tag_color = "#1D4ED8" if is_nationwide else "#7E22CE"
+
+                # High-contrast, beautifully structured exam card
+                st.markdown(f"""
+                <div style="background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                    <!-- Top Ribbon -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                                <span style="font-size: 11px; background: {scope_tag_bg}; color: {scope_tag_color}; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid {scope_tag_color}33;">
+                                    {scope_tag}
+                                </span>
+                                <span style="font-size: 11px; background: {badge_bg}; color: {badge_color}; font-weight: 800; padding: 3px 10px; border-radius: 999px;">
+                                    {exam['subject']}
+                                </span>
+                                <span style="font-size: 11px; background: #F1F5F9; color: #475569; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
+                                    Classes: {', '.join(str(c)+'th' for c in exam['classes'])}
+                                </span>
+                            </div>
+                            <div style="font-size: 17px; font-weight: 900; color: #0F172A; line-height: 1.3;">
+                                {exam['name']}
+                            </div>
+                            <div style="font-size: 12px; color: #64748B; font-weight: 600; margin-top: 2px;">
+                                🏛️ Conducting Authority: <strong style="color: #334155;">{exam['conducting_body']}</strong>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 11px; background: #FEF3C7; color: #92400E; font-weight: 800; padding: 4px 10px; border-radius: 8px; border: 1px solid #FDE68A;">
+                                ⭐ {exam.get('importance', 'Premier Olympiad')}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- PROMINENT DATE BANNER -->
+                    <div style="background: linear-gradient(90deg, #FEF3C7 0%, #FFFBEB 100%); border: 1.5px solid #F59E0B; border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 24px;">📅</span>
+                            <div>
+                                <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #B45309; letter-spacing: 0.5px;">
+                                    EXAM DATE / COMPETITION WINDOW
+                                </div>
+                                <div style="font-size: 15px; font-weight: 900; color: #78350F;">
+                                    {exam['exam_date_display']}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                            <div style="font-size: 12px; color: #92400E;">
+                                ⏰ <strong>Time:</strong> {exam.get('exam_timing', 'Check Admit Card')}
+                            </div>
+                            <div style="font-size: 12px; color: #92400E;">
+                                📝 <strong>Registration:</strong> {exam.get('registration_window', 'Check portal')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2-Column Detailed Specification Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; font-size: 12.5px;">
+                        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px;">
+                            <div style="font-weight: 800; color: #1E3A8A; margin-bottom: 6px; font-size: 13px;">
+                                📊 Exam Pattern & Question Structure:
+                            </div>
+                            <div style="color: #334155; line-height: 1.5; margin-bottom: 6px;">
+                                {exam['pattern']}
+                            </div>
+                            <div style="color: #64748B; font-size: 11.5px;">
+                                <strong>Testing Mode:</strong> {exam.get('mode', 'Offline OMR')} • <strong>Official Fee:</strong> {exam.get('fee', 'Nominal')}
+                            </div>
+                        </div>
+
+                        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px;">
+                            <div style="font-weight: 800; color: #1E3A8A; margin-bottom: 6px; font-size: 13px;">
+                                🎯 Syllabus & Olympiad Stage Progression:
+                            </div>
+                            <div style="color: #334155; line-height: 1.5; margin-bottom: 6px;">
+                                {exam['syllabus']}
+                            </div>
+                            <div style="color: #047857; font-size: 11.5px; font-weight: 700;">
+                                🚀 Pathway: {exam.get('stage_info', 'State & National Level Recognition')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer: Direct Authentic Official Portal Button & Preparation Guidance -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid #F1F5F9; padding-top: 10px;">
+                        <div style="font-size: 12px; color: #475569;">
+                            💡 <strong>EduAegis Practice Tip:</strong> Use the <strong>AI Tutor</strong> for multi-example Socratic derivations and the <strong>AI Grader</strong> for step-by-step Olympiad numerical practice.
+                        </div>
+                        <a href="{exam['official_url']}" target="_blank" style="text-decoration: none; font-size: 12.5px; font-weight: 800; color: white; background: #1D4ED8; padding: 7px 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(29, 78, 216, 0.25); display: inline-flex; align-items: center; gap: 6px;">
+                            <span>🔗 Visit {exam.get('portal_label', 'Official Portal')} ↗</span>
+                        </a>
+                    </div>
                 </div>
                 """, unsafe_allow_html=True)
 
