@@ -2014,23 +2014,23 @@ def get_interactive_visual_bundle(active_topic: str, subject: str = "Physics", c
         """
 
         workflow_mermaid = """flowchart TD
-    subgraph Circ["Human Double Circulation (William Harvey Pathway)"]
-        Deox["Systemic Tissues: Deoxygenated Blood"] -->|Superior & Inferior Vena Cava| RA["Right Atrium"]
+    subgraph Circ["Human Double Circulation System"]
+        Deox["Systemic Tissues: Deoxygenated Blood"] -->|Vena Cava| RA["Right Atrium"]
         RA -->|Tricuspid Valve| RV["Right Ventricle"]
-        RV -->|Pulmonary Artery (Deox)| Lungs["Lungs Alveolar Capillaries: Gas Exchange (CO2 out, O2 in)"]
-        Lungs -->|Pulmonary Veins (Oxygenated)| LA["Left Atrium"]
-        LA -->|Bicuspid / Mitral Valve| LV["Left Ventricle (Thick Myocardium)"]
-        LV -->|Systemic Aorta (High Hydrostatic Pressure)| Organs["Vital Organs & Tissues (Cellular Respiration: C6H12O6 + 6O2)"]
+        RV -->|Pulmonary Artery| Lungs["Lungs: Alveolar Gas Exchange"]
+        Lungs -->|Pulmonary Veins| LA["Left Atrium"]
+        LA -->|Bicuspid Valve| LV["Left Ventricle: High Pressure Pump"]
+        LV -->|Systemic Aorta| Organs["Vital Organs and Body Tissues"]
     end
-    subgraph Excr["Nephron Renal Filtration (Kidney Unit)"]
-        RenalArt["Renal Artery"] --> Glom["Glomerulus (Fenestrated Capillaries)"]
-        Glom -->|High Pressure Ultrafiltration| Bow["Bowman's Capsule (Primary Filtrate: Glucose, Amino Acids, Urea)"]
-        Bow --> PCT["PCT: 100% Selective Reabsorption of Glucose & 70% Electrolytes"]
-        PCT --> Loop["Loop of Henle: Countercurrent Mechanism & Water Reabsorption"]
-        Loop --> DCT["DCT: Hormonal Tubular Secretion & Water Conservation (ADH)"]
-        DCT --> Urine["Collecting Duct ➔ Ureter ➔ Urinary Bladder (Urea Excretion)"]
+    subgraph Excr["Nephron Renal Filtration Process"]
+        RenalArt["Renal Artery"] --> Glom["Glomerulus: Capillary Network"]
+        Glom -->|Ultrafiltration| Bow["Bowman Capsule: Primary Filtrate"]
+        Bow --> PCT["PCT: 100% Selective Glucose Reabsorption"]
+        PCT --> Loop["Loop of Henle: Water Recovery"]
+        Loop --> DCT["DCT: Hormonal Tubular Secretion"]
+        DCT --> Urine["Collecting Duct to Bladder Excretion"]
     end
-    Circ -.->|Nutrient & Waste Exchange| Excr
+    Organs -->|Systemic Blood Flow| RenalArt
     style LA fill:#EFF6FF,stroke:#2563EB,stroke-width:2px;
     style LV fill:#EFF6FF,stroke:#2563EB,stroke-width:2px;
     style RV fill:#FEF2F2,stroke:#DC2626,stroke-width:2px;
